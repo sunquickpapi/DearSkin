@@ -21,23 +21,8 @@ class FirebaseAuthManager {
         if (user) {
             console.log('✅ User signed in:', user.email);
 
-            // Check if this is a different user than before
-            const previousUserId = localStorage.getItem('currentUserId');
-
-            if (previousUserId && previousUserId !== user.uid) {
-                // Different user - clear all local data
-                console.log('🔄 Different user detected, clearing local data...');
-                await StorageManager.clearAllData();
-            }
-
             // Store current user ID
             localStorage.setItem('currentUserId', user.uid);
-
-            // Trigger data sync when user signs in
-            if (window.FirebaseStorage) {
-                // Load user data from Firestore
-                await this.loadUserDataFromFirestore(user.uid);
-            }
         } else {
             console.log('👤 User signed out');
             // Keep currentUserId in localStorage to detect user switches
@@ -107,18 +92,25 @@ class FirebaseAuthManager {
             // Create user document in Firestore
             try {
                 const db = window.firebaseDb;
-                await db.collection('users').doc(user.uid).set({
-                    profile: {
-                        name: displayName || '',
-                        email: email,
-                        onboardingCompleted: false
-                    },
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
+                await Promise.race([
+                    db.collection('users').doc(user.uid).set({
+                        profile: {
+                            name: displayName || '',
+                            email: email,
+                            onboardingCompleted: false,
+                            plan: 'free'
+                        },
+                        plan: 'free',
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }),
+                    new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error('Firestore write timeout')), 5000)
+                    )
+                ]);
                 console.log('✅ User document created in Firestore:', user.uid);
             } catch (dbError) {
-                console.error('Error creating user document:', dbError);
+                console.warn('⚠️ Could not create Firestore document (non-blocking):', dbError.message);
                 // Don't throw - user is still created in Auth
             }
 
@@ -169,8 +161,10 @@ class FirebaseAuthManager {
                             name: user.displayName || '',
                             email: user.email,
                             photoURL: user.photoURL || '',
-                            onboardingCompleted: false
+                            onboardingCompleted: false,
+                            plan: 'free'
                         },
+                        plan: 'free',
                         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                     });

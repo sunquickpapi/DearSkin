@@ -1,56 +1,20 @@
 /* ========================================
-   Routine Timer Styles
+   Routine Timer Styles — Premium Apple-Style Redesign
    ======================================== */
 
-/* Button container */
-.routine-header-buttons {
-    display: flex;
-    gap: var(--space-sm);
-}
-
-/* Start Routine Button */
-.btn-start {
-    background: linear-gradient(135deg, #10b981, #059669);
-    color: white;
-    border: none;
-    padding: var(--space-sm) var(--space-md);
-    border-radius: var(--radius-lg);
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: var(--space-xs);
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
-}
-
-.btn-start:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
-}
-
-.btn-start:active {
-    transform: translateY(0);
-}
-
-.btn-start svg {
-    flex-shrink: 0;
-}
-
-/* Timer Overlay */
+/* ── Timer Overlay ── */
 .routine-timer-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.95);
-    backdrop-filter: blur(10px);
+    inset: 0;
+    /* Warm cream backdrop — matches app's light theme */
+    background: hsla(30, 20%, 97%, 0.96);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
     z-index: 9999;
     display: none;
     align-items: center;
     justify-content: center;
-    animation: fadeIn 0.3s ease;
+    animation: timerFadeIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 
 .routine-timer-overlay.active {
@@ -58,306 +22,399 @@
 }
 
 .routine-timer-content {
-    max-width: 500px;
-    width: 90%;
+    max-width: 380px;
+    width: 88%;
     text-align: center;
-    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
 }
 
-/* Preparation Countdown */
+/* ── Preparation Countdown ── */
 .timer-preparation {
-    animation: scaleIn 0.3s ease;
+    animation: timerScaleIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    width: 100%;
 }
 
+/* "Get Ready!" label — small, uppercase, tracked */
 .timer-preparation h2 {
-    font-size: 2rem;
-    margin-bottom: var(--space-lg);
-    color: var(--color-primary);
-    /* Fallback */
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin: 0 0 48px 0;
+    -webkit-text-fill-color: unset;
+    background: none;
 }
 
-.countdown-circle {
-    width: 200px;
-    height: 200px;
-    margin: var(--space-xl) auto;
-    border-radius: 50%;
-    background: linear-gradient(135deg, hsla(340, 75%, 65%, 0.2), hsla(200, 70%, 60%, 0.2));
-    border: 4px solid var(--color-primary);
+/* ── Countdown Ring ── */
+.countdown-circle-container {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 0 auto 48px;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
-    animation: pulse 1s ease infinite;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 1px hsla(7, 28%, 19%, 0.04),
+        0 12px 36px hsla(7, 28%, 19%, 0.08),
+        0 4px 12px hsla(7, 28%, 19%, 0.04);
 }
 
+.countdown-circle-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg); /* Start at 12 o'clock */
+}
+
+.countdown-circle-bg {
+    fill: none;
+    stroke: hsla(7, 28%, 19%, 0.05); /* Soft beige background circle */
+    stroke-width: 4;
+}
+
+.countdown-circle-progress {
+    fill: none;
+    stroke: var(--color-primary); /* Beautiful primary brown color */
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 565.48;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1s linear; /* Smooth linear transition as it counts down */
+}
+
+/* Big countdown number */
 .countdown-number {
-    font-size: 5rem;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: 6rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
     color: var(--color-primary);
-    /* Fallback */
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    background: none;
+    -webkit-text-fill-color: var(--color-primary);
+    animation: numberPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    position: relative;
+    z-index: 1;
 }
 
-@keyframes pulse {
-
-    0%,
-    100% {
-        transform: scale(1);
-    }
-
-    50% {
-        transform: scale(1.05);
-    }
+/* "Your routine will begin in…" */
+.timer-preparation > p {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    margin: 0;
+    letter-spacing: -0.01em;
 }
 
-/* Active Step Timer */
+/* ── Active Step Timer ── */
 .timer-active {
-    animation: scaleIn 0.3s ease;
+    animation: timerScaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 0;
 }
 
 .timer-step-info {
-    margin-bottom: var(--space-xl);
+    margin-bottom: 36px;
+    width: 100%;
 }
 
 .timer-step-number {
-    font-size: 0.875rem;
-    color: var(--text-secondary);
-    margin-bottom: var(--space-sm);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--color-text-secondary);
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.16em;
+    margin-bottom: 10px;
 }
 
 .timer-step-info h3 {
-    font-size: 2rem;
-    margin-bottom: var(--space-sm);
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
     color: var(--color-primary);
-    /* Fallback */
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    margin: 0 0 8px 0;
+    background: none;
+    -webkit-text-fill-color: var(--color-primary);
+    line-height: 1.15;
 }
 
 .timer-step-info p {
-    color: var(--text-secondary);
-    font-size: 1rem;
+    font-size: 0.9375rem;
+    color: var(--color-text-secondary);
+    margin: 0;
+    font-weight: 400;
+    letter-spacing: -0.01em;
 }
 
-/* Timer Circle */
+/* Timer SVG ring */
 .timer-circle-container {
     position: relative;
-    width: 250px;
-    height: 250px;
-    margin: var(--space-xl) auto;
+    width: 240px;
+    height: 240px;
+    margin: 0 auto 36px;
 }
 
 .timer-circle-svg {
     width: 100%;
     height: 100%;
     transform: rotate(-90deg);
+    filter: drop-shadow(0 4px 20px hsla(7, 28%, 19%, 0.12));
 }
 
 .timer-circle-bg {
     fill: none;
-    stroke: rgba(255, 255, 255, 0.1);
-    stroke-width: 8;
+    stroke: hsla(7, 28%, 19%, 0.07);
+    stroke-width: 6;
 }
 
 .timer-circle-progress {
     fill: none;
     stroke: url(#timerGradient);
-    stroke-width: 8;
+    stroke-width: 6;
     stroke-linecap: round;
     stroke-dasharray: 565.48;
-    /* 2 * PI * 90 */
     stroke-dashoffset: 0;
     transition: stroke-dashoffset 1s linear;
 }
 
+/* Time readout centered in ring */
 .timer-time {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 3rem;
-    font-weight: 700;
-    color: white;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 2.75rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--color-primary);
+    line-height: 1;
 }
 
-/* Timer Controls */
+/* ── Timer Controls ── */
 .timer-controls {
     display: flex;
-    gap: var(--space-md);
+    gap: 12px;
     justify-content: center;
-    margin-top: var(--space-xl);
+    width: 100%;
 }
 
 .btn-timer {
-    background: rgba(255, 255, 255, 0.1);
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    color: white;
-    padding: var(--space-md) var(--space-lg);
-    border-radius: var(--radius-lg);
+    flex: 1;
+    max-width: 150px;
+    height: 52px;
+    background: #ffffff;
+    border: 1.5px solid hsla(7, 28%, 19%, 0.10);
+    color: var(--color-primary);
+    border-radius: 16px;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
     font-weight: 600;
+    letter-spacing: -0.01em;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: var(--space-sm);
-    transition: all 0.2s ease;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow:
+        0 1px 3px hsla(7, 28%, 19%, 0.06),
+        0 4px 12px hsla(7, 28%, 19%, 0.04);
 }
 
 .btn-timer:hover {
-    background: rgba(255, 255, 255, 0.2);
-    border-color: rgba(255, 255, 255, 0.3);
+    background: hsla(7, 28%, 19%, 0.04);
+    border-color: hsla(7, 28%, 19%, 0.18);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px hsla(7, 28%, 19%, 0.10);
+}
+
+.btn-timer:active {
+    transform: scale(0.97);
 }
 
 .btn-timer-pause {
-    border-color: var(--color-warning);
+    border-color: hsla(35, 90%, 55%, 0.30);
+    color: hsl(35, 90%, 38%);
 }
 
 .btn-timer-pause:hover {
-    background: hsla(35, 90%, 60%, 0.2);
+    background: hsla(35, 90%, 55%, 0.06);
+    border-color: hsla(35, 90%, 55%, 0.45);
 }
 
 .btn-timer-stop {
-    border-color: var(--color-danger);
+    border-color: hsla(0, 60%, 50%, 0.25);
+    color: hsl(0, 60%, 42%);
 }
 
 .btn-timer-stop:hover {
-    background: hsla(0, 75%, 60%, 0.2);
+    background: hsla(0, 60%, 50%, 0.06);
+    border-color: hsla(0, 60%, 50%, 0.40);
 }
 
-/* Wait Notice */
+/* ── Wait Notice ── */
 .timer-wait-notice {
-    margin-top: var(--space-xl);
-    padding: var(--space-md);
-    background: hsla(35, 90%, 60%, 0.1);
-    border: 1px solid var(--color-warning);
-    border-radius: var(--radius-md);
-    animation: slideUp 0.3s ease;
+    margin-top: 24px;
+    padding: 16px 20px;
+    background: hsla(35, 90%, 55%, 0.07);
+    border: 1.5px solid hsla(35, 90%, 55%, 0.25);
+    border-radius: 16px;
+    animation: timerSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .timer-wait-notice p {
-    margin: var(--space-xs) 0;
+    margin: 4px 0;
+    font-size: 0.875rem;
+    color: var(--color-text);
+    font-weight: 500;
+    letter-spacing: -0.01em;
 }
 
-/* Completion */
+/* ── Completion Screen ── */
 .timer-complete {
-    animation: scaleIn 0.5s ease;
+    animation: timerScaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    width: 100%;
 }
 
 .timer-complete-icon {
-    font-size: 5rem;
-    margin-bottom: var(--space-lg);
-    animation: bounce 1s ease infinite;
+    font-size: 4rem;
+    margin-bottom: 28px;
+    animation: completePop 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .timer-complete h2 {
-    font-size: 2.5rem;
-    margin-bottom: var(--space-md);
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
     color: var(--color-primary);
-    /* Fallback */
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    margin: 0 0 12px 0;
+    background: none;
+    -webkit-text-fill-color: var(--color-primary);
+    line-height: 1.1;
 }
 
 .timer-complete p {
-    color: var(--text-secondary);
-    font-size: 1.1rem;
-    margin-bottom: var(--space-xl);
+    font-size: 0.9375rem;
+    color: var(--color-text-secondary);
+    margin: 0 0 36px 0;
+    font-weight: 400;
+    letter-spacing: -0.01em;
 }
 
-@keyframes bounce {
-
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-10px);
-    }
+.timer-complete .btn-start {
+    background: var(--color-primary);
+    color: #ffffff;
+    border: none;
+    border-radius: 16px;
+    height: 52px;
+    padding: 0 32px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    box-shadow: 0 4px 16px hsla(7, 28%, 19%, 0.25);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
-/* Active Step Highlight */
+.timer-complete .btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px hsla(7, 28%, 19%, 0.30);
+}
+
+/* Active Step Highlight on routine card */
 .routine-step.timer-active-step {
-    background: linear-gradient(135deg, hsla(340, 75%, 65%, 0.2), hsla(200, 70%, 60%, 0.2));
+    background: linear-gradient(135deg,
+        hsla(7, 28%, 19%, 0.06),
+        hsla(16, 17%, 47%, 0.04));
     border-color: var(--color-primary);
-    box-shadow: 0 4px 16px hsla(340, 75%, 65%, 0.3);
-    animation: glow 2s ease-in-out infinite;
+    box-shadow:
+        0 0 0 2px hsla(7, 28%, 19%, 0.10),
+        0 8px 24px hsla(7, 28%, 19%, 0.10);
+    animation: stepGlow 2.5s ease-in-out infinite;
 }
 
-@keyframes glow {
-
-    0%,
-    100% {
-        box-shadow: 0 4px 16px hsla(340, 75%, 65%, 0.3);
-    }
-
-    50% {
-        box-shadow: 0 4px 24px hsla(340, 75%, 65%, 0.5);
-    }
+/* ── Keyframes ── */
+@keyframes timerFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
 }
 
-/* Animations */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
+@keyframes timerScaleIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0)    scale(1);    }
 }
 
-@keyframes scaleIn {
-    from {
-        opacity: 0;
-        transform: scale(0.9);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+@keyframes timerSlideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0);    }
 }
 
-@keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+@keyframes ringRotate {
+    to { transform: rotate(360deg); }
 }
 
-/* Hidden Utility */
-.hidden {
-    display: none !important;
+@keyframes numberPop {
+    0%   { opacity: 0; transform: scale(0.7); }
+    60%  { transform: scale(1.08);            }
+    100% { opacity: 1; transform: scale(1);   }
 }
 
-/* Responsive */
+@keyframes completePop {
+    0%   { opacity: 0; transform: scale(0.5) rotate(-10deg); }
+    70%  { transform: scale(1.15) rotate(5deg);              }
+    100% { opacity: 1; transform: scale(1) rotate(0deg);     }
+}
+
+@keyframes stepGlow {
+    0%, 100% { box-shadow: 0 0 0 2px hsla(7, 28%, 19%, 0.10), 0 8px 24px hsla(7, 28%, 19%, 0.10); }
+    50%       { box-shadow: 0 0 0 2px hsla(7, 28%, 19%, 0.20), 0 8px 32px hsla(7, 28%, 19%, 0.18); }
+}
+
+/* ── Utility ── */
+.hidden { display: none !important; }
+
+/* ── Responsive ── */
 @media (max-width: 768px) {
-    .routine-header-buttons {
-        flex-direction: column;
+    .routine-timer-overlay {
+        background: hsla(30, 20%, 97%, 0.98);
     }
 
-    .btn-start,
-    .btn-primary {
-        width: 100%;
-        justify-content: center;
+    .countdown-circle-container {
+        width: 190px;
+        height: 190px;
+    }
+
+    .countdown-number {
+        font-size: 5.25rem;
     }
 
     .timer-circle-container {
@@ -366,11 +423,16 @@
     }
 
     .timer-time {
-        font-size: 2.5rem;
+        font-size: 2.25rem;
     }
 
     .timer-preparation h2,
     .timer-step-info h3 {
         font-size: 1.5rem;
+    }
+
+    .btn-timer {
+        height: 48px;
+        font-size: 0.8125rem;
     }
 }

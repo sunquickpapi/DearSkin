@@ -4,12 +4,6 @@
 
 const AccessibilityManager = {
 
-    // Voice synthesis
-    synth: window.speechSynthesis,
-    voiceEnabled: false,
-    voiceRate: 1,
-    currentUtterance: null,
-
     /**
      * Initialize accessibility features
      */
@@ -17,7 +11,6 @@ const AccessibilityManager = {
         this.loadSettings();
         this.setupKeyboardNavigation();
         this.setupFocusManagement();
-        this.initVoiceGuide();
     },
 
     /**
@@ -26,17 +19,15 @@ const AccessibilityManager = {
     loadSettings() {
         const settings = StorageManager.load('accessibilitySettings', {
             theme: 'light',
+            colorPalette: 'caring',
             fontSize: 'normal',
-            reducedMotion: false,
-            voiceEnabled: false,
-            voiceRate: 1
+            reducedMotion: false
         });
 
         this.applyTheme(settings.theme);
+        this.applyColorPalette(settings.colorPalette);
         this.applyFontSize(settings.fontSize);
         this.applyReducedMotion(settings.reducedMotion);
-        this.voiceEnabled = settings.voiceEnabled;
-        this.voiceRate = settings.voiceRate;
 
         return settings;
     },
@@ -52,8 +43,16 @@ const AccessibilityManager = {
      * Apply theme
      */
     applyTheme(theme) {
-        document.body.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('data-theme', theme);
         announceToScreenReader(`Theme changed to ${theme}`);
+    },
+
+    /**
+     * Apply color palette
+     */
+    applyColorPalette(palette) {
+        document.documentElement.setAttribute('data-palette', palette);
+        announceToScreenReader(`Color palette changed to ${palette}`);
     },
 
     /**
@@ -126,6 +125,8 @@ const AccessibilityManager = {
             'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
         );
 
+        if (focusableElements.length === 0) return;
+
         const firstFocusable = focusableElements[0];
         const lastFocusable = focusableElements[focusableElements.length - 1];
 
@@ -154,90 +155,10 @@ const AccessibilityManager = {
     },
 
     /**
-     * Initialize voice guide
-     */
-    initVoiceGuide() {
-        // Load available voices
-        if (this.synth) {
-            this.synth.addEventListener('voiceschanged', () => {
-                this.voices = this.synth.getVoices();
-            });
-        }
-    },
-
-    /**
-     * Speak text using voice synthesis
-     */
-    speak(text, options = {}) {
-        if (!this.voiceEnabled || !this.synth) {
-            return;
-        }
-
-        // Cancel any ongoing speech
-        this.synth.cancel();
-
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = options.rate || this.voiceRate;
-        utterance.pitch = options.pitch || 1;
-        utterance.volume = options.volume || 1;
-
-        // Use preferred voice if available
-        const voices = this.synth.getVoices();
-        const preferredVoice = voices.find(voice => voice.lang === 'en-US');
-        if (preferredVoice) {
-            utterance.voice = preferredVoice;
-        }
-
-        this.currentUtterance = utterance;
-        this.synth.speak(utterance);
-    },
-
-    /**
-     * Stop speaking
-     */
-    stopSpeaking() {
-        if (this.synth) {
-            this.synth.cancel();
-        }
-    },
-
-    /**
-     * Toggle voice guide
-     */
-    toggleVoice() {
-        this.voiceEnabled = !this.voiceEnabled;
-
-        const settings = this.loadSettings();
-        settings.voiceEnabled = this.voiceEnabled;
-        this.saveSettings(settings);
-
-        const message = this.voiceEnabled ? 'Voice guide enabled' : 'Voice guide disabled';
-        announceToScreenReader(message);
-
-        if (this.voiceEnabled) {
-            this.speak(message);
-        }
-
-        return this.voiceEnabled;
-    },
-
-    /**
-     * Set voice rate
-     */
-    setVoiceRate(rate) {
-        this.voiceRate = clamp(rate, 0.5, 2);
-
-        const settings = this.loadSettings();
-        settings.voiceRate = this.voiceRate;
-        this.saveSettings(settings);
-    },
-
-    /**
      * Announce routine step
      */
     announceRoutineStep(step, stepNumber, totalSteps) {
         const message = `Step ${stepNumber} of ${totalSteps}: ${step.name}. ${step.instructions || ''}`;
-        this.speak(message);
         announceToScreenReader(message);
     },
 
@@ -247,9 +168,6 @@ const AccessibilityManager = {
     announceNavigation(pageName) {
         const message = `Navigated to ${pageName}`;
         announceToScreenReader(message);
-        if (this.voiceEnabled) {
-            this.speak(message, { rate: 1.2 });
-        }
     },
 
     /**
@@ -258,9 +176,6 @@ const AccessibilityManager = {
     announceCompletion(action) {
         const message = `${action} completed`;
         announceToScreenReader(message);
-        if (this.voiceEnabled) {
-            this.speak(message);
-        }
     },
 
     /**

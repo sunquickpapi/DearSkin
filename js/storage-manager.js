@@ -9,7 +9,7 @@ const StorageManager = {
      */
     async initDB() {
         return new Promise((resolve, reject) => {
-            const request = indexedDB.open('DearSkinDB', 1);
+            const request = indexedDB.open('DearSkinDB', 2);
 
             request.onerror = () => reject(request.error);
             request.onsuccess = () => resolve(request.result);
@@ -29,9 +29,19 @@ const StorageManager = {
                     productStore.createIndex('name', 'name', { unique: false });
                     productStore.createIndex('category', 'category', { unique: false });
                 }
+
+                // Community Products Store (Tier for user-added products with images)
+                if (!db.objectStoreNames.contains('communityProducts')) {
+                    const communityStore = db.createObjectStore('communityProducts', { keyPath: 'id', autoIncrement: true });
+                    communityStore.createIndex('product_name', 'product_name', { unique: false });
+                    communityStore.createIndex('brands', 'brands', { unique: false });
+                }
             };
         });
     },
+
+    // Flag to prevent sync loops during pull-and-merge
+    isSyncing: false,
 
     /**
      * Save data to localStorage
@@ -40,6 +50,21 @@ const StorageManager = {
         try {
             const serialized = JSON.stringify(data);
             localStorage.setItem(key, serialized);
+
+            // Sync specific keys to Firestore immediately if user is signed in and not currently syncing
+            if (!this.isSyncing && window.FirebaseStorage && window.FirebaseStorage.isUserSignedIn()) {
+                if (key === 'skinLogs') {
+                    window.FirebaseStorage.saveSkinLogs(data).catch(console.error);
+                } else if (key === 'routineStats') {
+                    window.FirebaseStorage.saveRoutineStats(data).catch(console.error);
+                } else if (key === 'routineHistory') {
+                    window.FirebaseStorage.saveRoutineHistory(data).catch(console.error);
+                } else if (key.startsWith('routines_')) {
+                    const dateStr = key.replace('routines_', '');
+                    window.FirebaseStorage.saveDailyRoutineStatus(dateStr, data).catch(console.error);
+                }
+            }
+
             return true;
         } catch (error) {
             console.error('Error saving to localStorage:', error);
@@ -165,11 +190,19 @@ const StorageManager = {
      */
     async saveProduct(productData) {
         try {
+            // Normalize product ID to number for consistent type safety
+            if (productData && productData.id !== undefined && productData.id !== null) {
+                productData.id = Number(productData.id);
+            }
+
             const db = await this.initDB();
             const transaction = db.transaction(['products'], 'readwrite');
             const store = transaction.objectStore('products');
+            // Each initDB() opens a new connection; close it when done so they don't pile up (Part 61)
+            transaction.oncomplete = transaction.onabort = () => { try { db.close(); } catch (_) {} };
 
             return new Promise((resolve, reject) => {
+                transaction.onerror = () => reject(transaction.error);
                 const request = productData.id
                     ? store.put(productData)
                     : store.add(productData);
@@ -184,8 +217,41 @@ const StorageManager = {
     },
 
     /**
-     * Get all products from IndexedDB
+     * Save multiple products to IndexedDB in a single transaction
      */
+    async saveProductsBulk(products) {
+        if (!products || products.length === 0) return;
+        try {
+            // Normalize product IDs to number for consistent type safety
+            products.forEach(p => {
+                if (p && p.id !== undefined && p.id !== null) {
+                    p.id = Number(p.id);
+                }
+            });
+
+            const db = await this.initDB();
+            const transaction = db.transaction(['products'], 'readwrite');
+            const store = transaction.objectStore('products');
+
+            const promises = products.map(productData => {
+                return new Promise((resolve, reject) => {
+                    const request = productData.id
+                        ? store.put(productData)
+                        : store.add(productData);
+
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+            });
+
+            await Promise.all(promises);
+        } catch (error) {
+            console.error('Error saving products in bulk:', error);
+            throw error;
+        }
+    },
+
+
     async getProducts() {
         try {
             const db = await this.initDB();
@@ -194,7 +260,11 @@ const StorageManager = {
 
             return new Promise((resolve, reject) => {
                 const request = store.getAll();
-                request.onsuccess = () => resolve(request.result);
+                request.onsuccess = () => {
+                    const allProducts = request.result || [];
+                    // Only return products that are NOT archived
+                    resolve(allProducts.filter(p => !p.isArchived));
+                };
                 request.onerror = () => reject(request.error);
             });
         } catch (error) {
@@ -204,21 +274,78 @@ const StorageManager = {
     },
 
     /**
-     * Delete product from IndexedDB
+     * Get ALL products including archived (Internal use)
      */
-    async deleteProduct(id) {
+    async getAllProductsRaw() {
         try {
             const db = await this.initDB();
-            const transaction = db.transaction(['products'], 'readwrite');
+            const transaction = db.transaction(['products'], 'readonly');
             const store = transaction.objectStore('products');
 
             return new Promise((resolve, reject) => {
-                const request = store.delete(id);
-                request.onsuccess = () => resolve(true);
+                const request = store.getAll();
+                request.onsuccess = () => resolve(request.result || []);
                 request.onerror = () => reject(request.error);
             });
         } catch (error) {
-            console.error('Error deleting product:', error);
+            return [];
+        }
+    },
+    
+    /**
+     * Save community product to IndexedDB (User-added with images)
+     */
+    async saveCommunityProduct(product) {
+        try {
+            const db = await this.initDB();
+            const transaction = db.transaction(['communityProducts'], 'readwrite');
+            const store = transaction.objectStore('communityProducts');
+            
+            return new Promise((resolve, reject) => {
+                const request = store.add(product);
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        } catch (error) {
+            console.error('Error saving community product:', error);
+            throw error;
+        }
+    },
+
+    /**
+     * Get all community products from IndexedDB
+     */
+    async getAllCommunityProducts() {
+        try {
+            const db = await this.initDB();
+            const transaction = db.transaction(['communityProducts'], 'readonly');
+            const store = transaction.objectStore('communityProducts');
+            
+            return new Promise((resolve, reject) => {
+                const request = store.getAll();
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        } catch (error) {
+            console.error('Error getting community products:', error);
+            return [];
+        }
+    },
+
+    async deleteProduct(id) {
+        try {
+            const allProducts = await this.getAllProductsRaw();
+            const product = allProducts.find(p => String(p.id) === String(id));
+            
+            if (product) {
+                console.log('📦 Archiving product instead of deleting:', product.name);
+                product.isArchived = true;
+                product.archivedAt = new Date().toISOString();
+                return await this.saveProduct(product);
+            }
+            return false;
+        } catch (error) {
+            console.error('Error archiving product:', error);
             return false;
         }
     },
@@ -292,11 +419,11 @@ const StorageManager = {
      */
     async clearAllData() {
         try {
-            // Clear localStorage
+            // 1. Clear localStorage
             localStorage.clear();
             console.log('✅ localStorage cleared');
 
-            // Clear IndexedDB
+            // 2. Clear Primary IndexedDB (DearSkinDB)
             const db = await this.initDB();
 
             // Clear products
@@ -318,6 +445,46 @@ const StorageManager = {
                 request.onerror = () => reject(request.error);
             });
             console.log('✅ Photos cleared from IndexedDB');
+            db.close();
+
+            // 3. Clear Progress Journey Database (DearSkinProgressDB) without deleting it
+            // This is critical to prevent photo leakage between users and avoids deleteDatabase blocks
+            let progressDb = null;
+            try {
+                progressDb = await new Promise((resolve, reject) => {
+                    const request = indexedDB.open('DearSkinProgressDB', 1);
+                    request.onerror = () => reject(request.error);
+                    request.onsuccess = () => resolve(request.result);
+                    request.onupgradeneeded = (event) => {
+                        const db = event.target.result;
+                        if (!db.objectStoreNames.contains('progressEntries')) {
+                            const store = db.createObjectStore('progressEntries', {
+                                keyPath: 'id',
+                                autoIncrement: true
+                            });
+                            store.createIndex('timestamp', 'timestamp', { unique: false });
+                            store.createIndex('date', 'date', { unique: false });
+                        }
+                    };
+                });
+
+                if (progressDb.objectStoreNames.contains('progressEntries')) {
+                    const progressTransaction = progressDb.transaction(['progressEntries'], 'readwrite');
+                    const progressStore = progressTransaction.objectStore('progressEntries');
+                    await new Promise((resolve, reject) => {
+                        const request = progressStore.clear();
+                        request.onsuccess = () => resolve();
+                        request.onerror = () => reject(request.error);
+                    });
+                    console.log('✅ Progress entries cleared from IndexedDB');
+                }
+            } catch (err) {
+                console.warn('⚠️ Could not clear Progress Journey Database:', err);
+            } finally {
+                if (progressDb) {
+                    progressDb.close();
+                }
+            }
 
             return true;
         } catch (error) {
@@ -360,9 +527,10 @@ const StorageManager = {
                 return null;
             }
 
-            // Convert base64 to blob
-            const response = await fetch(imageData);
-            const blob = await response.blob();
+            // Convert base64 to blob (High-Performance Turbo Conversion)
+            await new Promise(r => requestAnimationFrame(r)); // Yield for UI
+            const blob = ImageUtils.base64ToBlob(imageData);
+            await new Promise(r => requestAnimationFrame(r)); // Yield again
 
             // Create unique filename
             const timestamp = Date.now();
@@ -383,15 +551,24 @@ const StorageManager = {
     },
 
     /**
-     * Get all progress entries from Firestore
+     * Get all progress entries from Firestore (with local IndexedDB fallback and caching)
      */
-    async getProgressEntries() {
+    async getProgressEntries(forceRefresh = false) {
         try {
             const user = window.firebaseAuth?.currentUser;
 
+            // Cache-first: Load from local IndexedDB first to avoid duplicate network queries
+            if (!forceRefresh) {
+                const localEntries = await this.getLocalProgressEntries();
+                if (localEntries && localEntries.length > 0) {
+                    console.log('✅ Loaded progress entries from local cache');
+                    return localEntries;
+                }
+            }
+
             if (!user || !window.firebaseDb) {
-                console.warn('Firebase not available, returning empty array');
-                return [];
+                console.warn('Firebase or user not available, using local data');
+                return await this.getLocalProgressEntries();
             }
 
             const db = window.firebaseDb;
@@ -410,15 +587,140 @@ const StorageManager = {
                 });
             });
 
+            // Cache cloud entries to local IndexedDB in background
+            this.cacheProgressEntriesLocally(entries).catch(console.error);
+
             return entries;
         } catch (error) {
-            console.error('Error getting progress entries:', error);
-            return [];
+            console.error('Error getting progress entries from Firestore, falling back to local:', error);
+            return await this.getLocalProgressEntries();
         }
     },
 
     /**
-     * Add progress entry to Firestore
+     * Cache progress entries locally to IndexedDB progressEntries store
+     */
+    async cacheProgressEntriesLocally(entries) {
+        if (!entries || entries.length === 0) return;
+        let db = null;
+        try {
+            db = await new Promise((resolve, reject) => {
+                const request = indexedDB.open('DearSkinProgressDB', 1);
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => resolve(request.result);
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains('progressEntries')) {
+                        const store = db.createObjectStore('progressEntries', {
+                            keyPath: 'id',
+                            autoIncrement: true
+                        });
+                        store.createIndex('timestamp', 'timestamp', { unique: false });
+                        store.createIndex('date', 'date', { unique: false });
+                    }
+                };
+            });
+
+            // 1. Fetch current local entries in a readonly transaction
+            const localEntries = await new Promise((resolve, reject) => {
+                const tx = db.transaction(['progressEntries'], 'readonly');
+                const store = tx.objectStore('progressEntries');
+                const request = store.getAll();
+                request.onsuccess = () => resolve(request.result || []);
+                request.onerror = () => reject(request.error);
+            });
+
+            // 2. Open a readwrite transaction and execute all writes
+            const writeTx = db.transaction(['progressEntries'], 'readwrite');
+            const writeStore = writeTx.objectStore('progressEntries');
+            const promises = [];
+
+            for (const entry of entries) {
+                const existing = localEntries.find(e => e.timestamp === entry.timestamp);
+                if (existing) {
+                    // Update firestoreId if not set
+                    if (!existing.firestoreId) {
+                        existing.firestoreId = entry.id;
+                        promises.push(new Promise((resolve, reject) => {
+                            const req = writeStore.put(existing);
+                            req.onsuccess = () => resolve();
+                            req.onerror = () => reject(req.error);
+                        }));
+                    }
+                } else {
+                    // Save new cloud-only entry locally
+                    const entryToCache = { ...entry };
+                    const firestoreId = entry.id;
+                    delete entryToCache.id;
+                    entryToCache.firestoreId = firestoreId;
+
+                    promises.push(new Promise((resolve, reject) => {
+                        const req = writeStore.add(entryToCache);
+                        req.onsuccess = () => resolve();
+                        req.onerror = () => reject(req.error);
+                    }));
+                }
+            }
+
+            if (promises.length > 0) {
+                await Promise.all(promises);
+            }
+        } catch (error) {
+            console.error('Error caching progress entries locally:', error);
+        } finally {
+            if (db) {
+                db.close();
+            }
+        }
+    },
+
+    /**
+     * Get progress entries from local IndexedDB
+     */
+    async getLocalProgressEntries() {
+        let db = null;
+        try {
+            db = await new Promise((resolve, reject) => {
+                const request = indexedDB.open('DearSkinProgressDB', 1);
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => resolve(request.result);
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains('progressEntries')) {
+                        const store = db.createObjectStore('progressEntries', {
+                            keyPath: 'id',
+                            autoIncrement: true
+                        });
+                        store.createIndex('timestamp', 'timestamp', { unique: false });
+                        store.createIndex('date', 'date', { unique: false });
+                    }
+                };
+            });
+
+            const transaction = db.transaction(['progressEntries'], 'readonly');
+            const store = transaction.objectStore('progressEntries');
+            const result = await new Promise((resolve, reject) => {
+                const request = store.getAll();
+                request.onsuccess = () => {
+                    const result = request.result || [];
+                    result.sort((a, b) => b.timestamp - a.timestamp);
+                    resolve(result);
+                };
+                request.onerror = () => reject(request.error);
+            });
+            return result;
+        } catch (error) {
+            console.error('Error getting local progress entries:', error);
+            return [];
+        } finally {
+            if (db) {
+                db.close();
+            }
+        }
+    },
+
+    /**
+     * Add progress entry to Firestore with Cloud Storage integration
      */
     async addProgressEntry(entry, imageData) {
         try {
@@ -429,36 +731,57 @@ const StorageManager = {
                 return null;
             }
 
-            console.log('📤 Saving progress entry to Firestore...');
+            console.log('📤 Preparing progress storage (Cloud Storage + Firestore)...');
 
-            // Store base64 image directly in Firestore (avoids Storage CORS issues)
-            // Note: Firestore has a 1MB document limit, so compress large images if needed
-            const imageUrl = imageData; // Use base64 data URL directly
+            // 1. Upload image to Cloud Storage first
+            let imageUrl = imageData; // Fallback to base64
+            try {
+                const cloudUrl = await this.uploadProgressImage(imageData, user.uid);
+                if (cloudUrl) {
+                    imageUrl = cloudUrl;
+                    console.log('✨ Image successfully moved to Cloud Storage');
+                } else {
+                    console.warn('⚠️ Cloud Storage upload failed, checking size for Firestore fallback...');
+                    // Check base64 size (approximate)
+                    const sizeInBytes = (imageData.length * 3) / 4;
+                    if (sizeInBytes > 1000000) { // >1MB
+                        throw new Error('Image too large for Firestore fallback. Cloud Storage upload is required.');
+                    }
+                }
+            } catch (storageError) {
+                console.error('Cloud Storage Error:', storageError);
+                // Continue with base64 only if small enough
+                const sizeInBytes = (imageData.length * 3) / 4;
+                if (sizeInBytes > 1000000) throw storageError;
+            }
 
-            // Prepare entry data (no userId needed in nested collection)
+            // 2. Prepare entry data for Firestore
             const entryData = {
                 timestamp: entry.timestamp || Date.now(),
                 date: entry.date || new Date().toISOString().split('T')[0],
-                imageUrl: imageUrl || '',
-                analysis: entry.analysis || {}
+                imageUrl: imageUrl, 
+                analysis: entry.analysis || {},
+                notes: entry.notes || "",
+                sentiment: entry.sentiment || null,
+                storagePath: imageUrl.includes('firebaseapp.com') || imageUrl.includes('googleapis.com') ? 'cloud' : 'local'
             };
 
-            // Add to Firestore under users/{userId}/progress
+            // 3. Save to Firestore
             const db = window.firebaseDb;
             const docRef = await db.collection('users')
                 .doc(user.uid)
                 .collection('progress')
                 .add(entryData);
 
-            console.log('✅ Progress entry saved to Firestore:', docRef.id);
+            console.log('✅ Progress entry finalized in Firestore:', docRef.id);
 
             return {
                 id: docRef.id,
                 ...entryData
             };
         } catch (error) {
-            console.error('Error adding progress entry:', error);
-            return null;
+            console.error('Error in addProgressEntry workflow:', error);
+            throw error; // Rethrow so ProgressManager can handle UI feedback
         }
     },
 
@@ -554,47 +877,13 @@ const StorageManager = {
         }
     },
 
-    /**
-     * Clear all local data (IndexedDB and localStorage)
-     * Used when switching users
-     */
-    async clearAllData() {
-        try {
-            // Clear localStorage
-            localStorage.clear();
-            console.log('✅ localStorage cleared');
-
-            // Clear IndexedDB
-            const db = await this.initDB();
-
-            // Clear products
-            const productTransaction = db.transaction(['products'], 'readwrite');
-            const productStore = productTransaction.objectStore('products');
-            await new Promise((resolve, reject) => {
-                const request = productStore.clear();
-                request.onsuccess = () => resolve();
-                request.onerror = () => reject(request.error);
-            });
-            console.log('✅ Products cleared from IndexedDB');
-
-            // Clear photos
-            const photoTransaction = db.transaction(['photos'], 'readwrite');
-            const photoStore = photoTransaction.objectStore('photos');
-            await new Promise((resolve, reject) => {
-                const request = photoStore.clear();
-                request.onsuccess = () => resolve();
-                request.onerror = () => reject(request.error);
-            });
-            console.log('✅ Photos cleared from IndexedDB');
-
-            return true;
-        } catch (error) {
-            console.error('Error clearing data:', error);
-            return false;
-        }
-    }
 };
 
 // Initialize database on load
 StorageManager.initDB().catch(console.error);
+
+// Export to window for global access
+if (typeof window !== 'undefined') {
+    window.StorageManager = StorageManager;
+}
 

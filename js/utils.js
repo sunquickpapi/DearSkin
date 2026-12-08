@@ -3,6 +3,91 @@
 // ========================================
 
 /**
+ * Retry a function with exponential backoff.
+ * @param {Function} fn - Async function to retry (called with no args)
+ * @param {Object} opts
+ * @param {number} opts.maxRetries - Max attempts (default 3)
+ * @param {number} opts.baseDelay - Initial delay in ms (default 1000)
+ * @param {*} opts.fallback - Value to return if all retries fail (if undefined, throws)
+ * @returns {Promise<*>}
+ */
+async function retryWithBackoff(fn, { maxRetries = 3, baseDelay = 1000, fallback } = {}) {
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+            return await fn();
+        } catch (err) {
+            if (attempt === maxRetries) {
+                if (fallback !== undefined) return fallback;
+                throw err;
+            }
+            const delay = baseDelay * Math.pow(2, attempt);
+            console.warn(`⏳ Retry ${attempt + 1}/${maxRetries} in ${delay}ms:`, err.message);
+            await new Promise(r => setTimeout(r, delay));
+        }
+    }
+}
+
+/**
+ * Image Utilities for processing and compression
+ */
+const ImageUtils = {
+    /**
+     * Convert Base64 string to Blob (Manual, High-Performance)
+     */
+    base64ToBlob: function(base64) {
+        const parts = base64.split(';base64,');
+        const contentType = parts[0].split(':')[1];
+        const raw = window.atob(parts[1]);
+        const rawLength = raw.length;
+        const uInt8Array = new Uint8Array(rawLength);
+
+        for (let i = 0; i < rawLength; ++i) {
+            uInt8Array[i] = raw.charCodeAt(i);
+        }
+
+        return new Blob([uInt8Array], { type: contentType });
+    },
+
+    /**
+     * Compress a base64 image using HTML5 Canvas (with yielding)
+     */
+    compressImage: function(base64, maxWidth = 1024, quality = 0.8) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.src = base64;
+            img.onload = async () => {
+                // Yield thread to allow UI to breathe before processing
+                await new Promise(r => requestAnimationFrame(r));
+
+                // Calculate new dimensions maintain aspect ratio
+                let width = img.width;
+                let height = img.height;
+
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                // Yield thread again before heavy compression bitwork
+                await new Promise(r => requestAnimationFrame(r));
+
+                // Export as compressed JPEG
+                const compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+                resolve(compressedBase64);
+            };
+            img.onerror = (e) => reject(new Error('Failed to load image for compression'));
+        });
+    }
+};
+
+/**
  * Debounce function to limit how often a function can fire
  */
 function debounce(func, wait) {
@@ -38,7 +123,7 @@ function formatDate(date, format = 'long') {
   const d = new Date(date);
 
   if (format === 'short') {
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
   if (format === 'long') {
@@ -157,6 +242,26 @@ function createElement(tag, attributes = {}, children = []) {
  * Show toast notification
  */
 function showToast(message, type = 'info', duration = 3000) {
+  // Redirect to premium notification center if available
+  // Warnings and errors are on-the-spot feedback (e.g. "add a product photo"): show them
+  // every time, above any open form, and keep them out of the notification list.
+  // Routing them through addNotification hid repeats (duplicate filter) and put them
+  // behind the Add Product form (Part 61).
+  if ((type === 'warning' || type === 'error') && window.app && typeof window.app.showMiniNotification === 'function') {
+    window.app.showMiniNotification({ type, title: '', message: String(message) }, Math.max(duration, 3500));
+    return;
+  }
+  if (window.app && typeof window.app.addNotification === 'function') {
+    const titleMap = {
+      success: 'Success',
+      error: 'System Alert',
+      warning: 'Attention',
+      info: 'Information'
+    };
+    window.app.addNotification(type, titleMap[type] || 'Notification', message);
+    return;
+  }
+
   const container = document.getElementById('toastContainer');
 
   const icons = {
@@ -186,6 +291,125 @@ function showToast(message, type = 'info', duration = 3000) {
     toast.style.animation = 'slideOut var(--transition-base)';
     setTimeout(() => toast.remove(), 250);
   }, duration);
+}
+
+/**
+ * Show premium confirmation dialog
+ */
+function showConfirm(title, message, okLabel, cancelLabel) {
+  // Optional button labels; default OK / Cancel as before.
+  okLabel = okLabel || 'OK';
+  cancelLabel = cancelLabel || 'Cancel';
+  return new Promise((resolve) => {
+    const modalId = 'confirmModal-' + Date.now();
+    // z-index 200000: a confirmation must sit above whatever asked for it. The highest
+    // other layer in the app is 100000 (the capture-quality popup), then 99999 and the
+    // 30000 used by the Skin Progress Results and comparison modals. At the old 10000
+    // this dialog rendered UNDERNEATH the results modal that triggered it, leaving the
+    // user looking at a dimmed screen with no visible way to answer.
+    // Same card style as the Score Breakdown modal; styles live in popup-unify.css.
+    const danger = /delete|remove|clear/i.test(title) ? ' danger' : '';
+    const modalHTML = `
+      <div class="modal-overlay active confirm-overlay" id="${modalId}" style="z-index: 200000;">
+        <div class="confirm-card animate-in" role="alertdialog" aria-modal="true" aria-labelledby="${modalId}-title">
+          <h3 class="confirm-title" id="${modalId}-title">${title}</h3>
+          <div class="confirm-message">${message}</div>
+          <div class="confirm-actions">
+            <button class="btn btn-secondary btn-confirm-cancel" id="${modalId}-cancel">${cancelLabel}</button>
+            <button class="btn btn-primary btn-confirm-ok${danger}" id="${modalId}-ok">${okLabel}</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    const modal = document.getElementById(modalId);
+    const okBtn = document.getElementById(`${modalId}-ok`);
+    const cancelBtn = document.getElementById(`${modalId}-cancel`);
+
+    // Idempotent: any number of triggers resolves exactly once. The fallback
+    // listeners below can both fire for one tap, and that must be harmless.
+    let settled = false;
+    const close = (result) => {
+      if (settled) return;
+      settled = true;
+      const card = modal.querySelector('.confirm-card');
+      card.style.transform = 'scale(0.9)';
+      card.style.opacity = '0';
+      modal.style.opacity = '0';
+
+      setTimeout(() => {
+        modal.remove();
+        resolve(result);
+      }, 250);
+    };
+
+    /*
+     * On iOS, a tap on an element carrying mouseenter/mouseover handlers is treated
+     * as a hover: the handler runs, the click is SUPPRESSED, and the element only
+     * activates on a second tap. The scale-on-hover effects below used to be bound
+     * unconditionally, so the OK button did nothing the first time it was tapped.
+     *
+     * Two changes: the hover effects are attached only where a real pointer can
+     * hover, and activation listens for pointerup as well as click. close() is
+     * idempotent, so a device that delivers both is fine.
+     */
+    const bind = (btn, result) => {
+      btn.style.touchAction = 'manipulation';   // no double-tap-zoom delay
+      btn.addEventListener('click', (e) => { e.preventDefault(); close(result); });
+      btn.addEventListener('pointerup', (e) => {
+        if (e.button === 0 || e.pointerType !== 'mouse') close(result);
+      });
+    };
+    bind(okBtn, true);
+    bind(cancelBtn, false);
+
+    const canHover = !window.matchMedia || window.matchMedia('(hover: hover)').matches;
+    if (canHover) {
+      [okBtn, cancelBtn].forEach(btn => {
+        btn.onmouseenter = () => btn.style.transform = 'scale(1.03)';
+        btn.onmouseleave = () => btn.style.transform = 'scale(1)';
+        btn.onmousedown  = () => btn.style.transform = 'scale(0.97)';
+        btn.onmouseup    = () => btn.style.transform = 'scale(1.03)';
+      });
+    } else {
+      // touch: give the same feedback without ever creating a hover state
+      [okBtn, cancelBtn].forEach(btn => {
+        btn.addEventListener('pointerdown', () => btn.style.transform = 'scale(0.97)');
+        btn.addEventListener('pointercancel', () => btn.style.transform = 'scale(1)');
+      });
+    }
+  });
+}
+
+/**
+ * Choice dialog with several buttons (Part 58). choices: [{ key, label, primary? }].
+ * Resolves with the chosen key. Same look and iOS tap handling as showConfirm.
+ */
+function showChoice(title, messageHTML, choices) {
+  return new Promise((resolve) => {
+    const id = 'choiceModal-' + Date.now();
+    const btns = choices.map((c, i) => `<button class="btn ${c.primary ? 'btn-primary' : 'btn-secondary'}" data-key="${c.key}" id="${id}-b${i}">${c.label}</button>`).join('');
+    document.body.insertAdjacentHTML('beforeend', `
+      <div class="modal-overlay active confirm-overlay" id="${id}" style="z-index: 200000;">
+        <div class="confirm-card animate-in" role="alertdialog" aria-modal="true" aria-labelledby="${id}-title">
+          <h3 class="confirm-title" id="${id}-title">${title}</h3>
+          <div class="confirm-message">${messageHTML}</div>
+          <div class="confirm-actions stack">${btns}</div>
+        </div>
+      </div>`);
+    const modal = document.getElementById(id);
+    let settled = false;
+    const close = (key) => {
+      if (settled) return; settled = true;
+      modal.style.opacity = '0';
+      setTimeout(() => { modal.remove(); resolve(key); }, 200);
+    };
+    modal.querySelectorAll('button[data-key]').forEach(b => {
+      b.addEventListener('click', (e) => { e.preventDefault(); close(b.dataset.key); });
+      b.addEventListener('pointerup', (e) => { if (e.button === 0 || e.pointerType !== 'mouse') close(b.dataset.key); });
+    });
+  });
 }
 
 /**

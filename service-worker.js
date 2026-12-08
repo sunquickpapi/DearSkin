@@ -2,7 +2,7 @@
 // Service Worker for PWA Offline Support
 // ========================================
 
-const CACHE_NAME = 'dearskin-v2';
+const CACHE_NAME = 'dearskin-v8';
 const urlsToCache = [
     '/',
     '/index.html',
@@ -10,14 +10,22 @@ const urlsToCache = [
     '/styles.css',
     '/app-styles.css',
     '/onboarding-styles.css',
-    '/app.js',
+    '/progress-timeline.css',
+    '/main-dashboard.css',
+    '/routine-styles.css',
+    '/main-app.js',
     '/onboarding.js',
     '/js/utils.js',
     '/js/storage-manager.js',
+    '/js/main-progress.js',
     '/js/accessibility-manager.js',
+    '/js/sentiment-engine.js',
+    '/js/prediction-engine.js',
     '/manifest.json',
     '/assets/icons/icon-192.png',
-    '/assets/icons/icon-512.png'
+    '/assets/icons/icon-512.png',
+    '/assets/icons/icon-earthy-512.png',
+    '/assets/icons/icon-earthy-912.jpg'
 ];
 
 // Install event - cache resources
@@ -29,6 +37,7 @@ self.addEventListener('install', (event) => {
                 return cache.addAll(urlsToCache);
             })
     );
+    self.skipWaiting();
 });
 
 // Fetch event - serve from cache, fallback to network
@@ -79,6 +88,7 @@ self.addEventListener('activate', (event) => {
             );
         })
     );
+    self.clients.claim();
 });
 
 // Background sync for notifications (future enhancement)

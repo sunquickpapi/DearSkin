@@ -1,0 +1,196 @@
+{
+ "description": "Labelled test set for Digital Shelf active detection (Part 58). Ingredient lists from the brand site or SkinSort (which reproduces packaging lists), retrieved 10 Oct 2026. Truth = the conflict-relevant actives the product is formulated/marketed for, labelled from the product name and claims BEFORE the new detector was written. Acids present only as pH adjusters (late in the list, not marketed) are labelled absent.",
+ "classes": [
+  "retinoid",
+  "vitamin-c",
+  "niacinamide",
+  "aha",
+  "bha",
+  "benzoyl-peroxide"
+ ],
+ "set": "development",
+ "products": [
+  {
+   "brand": "Cosrx",
+   "name": "Salicylic Acid Daily Gentle Cleanser",
+   "ingredients": "Water, Glycerin, Myristic Acid, Stearic Acid, Potassium Hydroxide, Lauric Acid, Butylene Glycol, Glycol Distearate, Polysorbate 80, Sodium Methyl Cocoyl Taurate, Salicylic Acid, Cocamidopropyl Betaine, PEG-60 Hydrogenated Castor Oil, Citrus Limon (Lemon) Fruit Oil, Sodium Chloride, Melaleuca Alternifolia (Tea Tree) Leaf Oil, Caprylyl Glycol, Ethylhexylglycerin, Salix Alba (Willow) Bark Water, 1,2-Hexanediol, Ethyl Hexanediol, Citric Acid, Disodium EDTA",
+   "source": "data/products-master.json (app product list)",
+   "truth": [
+    "bha"
+   ],
+   "note": "Citric acid is 22nd of 23 ingredients (pH adjuster), not an AHA treatment."
+  },
+  {
+   "brand": "CeraVe",
+   "name": "Hydrating Facial Cleanser",
+   "ingredients": "Aqua / Water / Eau, Glycerin, Cetearyl Alcohol, Peg-40 Stearate, Stearyl Alcohol, Potassium Phosphate, Ceramide Np, Ceramide Ap, Ceramide Eop, Carbomer, Glyceryl Stearate, Behentrimonium Methosulfate, Sodium Lauroyl Lactylate, Sodium Hyaluronate, Cholesterol, Phenoxyethanol, Disodium Edta, Dipotassium Phosphate, Tocopherol, Phytosphingosine, Xanthan Gum, Cetyl Alcohol, Ethylhexylglycerin",
+   "source": "data/products-master.json (app product list)",
+   "truth": [],
+   "note": ""
+  },
+  {
+   "brand": "The Ordinary",
+   "name": "Niacinamide 10% + Zinc 1%",
+   "ingredients": "Aqua (Water), Niacinamide, Pentylene Glycol, Zinc PCA, Dimethyl Isosorbide, Tamarindus Indica Seed Gum, Xanthan Gum, Isoceteth-20, Ethoxydiglycol, Phenoxyethanol, Chlorphenesin",
+   "source": "data/products-master.json (app product list)",
+   "truth": [
+    "niacinamide"
+   ],
+   "note": ""
+  },
+  {
+   "brand": "Cosrx",
+   "name": "BHA Blackhead Power Liquid",
+   "ingredients": "Salix Alba (Willow) Bark Water, Butylene Glycol, Betaine Salicylate, Niacinamide, 1,2-Hexanediol, Arginine, Panthenol, Sodium Hyaluronate, Xanthan Gum, Ethyl Hexanediol",
+   "source": "data/products-master.json (app product list)",
+   "truth": [
+    "bha",
+    "niacinamide"
+   ],
+   "note": "Betaine salicylate is the BHA."
+  },
+  {
+   "brand": "CeraVe",
+   "name": "Moisturizing Cream",
+   "ingredients": "Aqua / Water / Eau, Glycerin, Cetearyl Alcohol, Caprylic/Capric Triglyceride, Cetyl Alcohol, Ceteareth-20, Petrolatum, Potassium Phosphate, Ceramide Np, Ceramide Ap, Ceramide Eop, Carbomer, Dimethicone, Behentrimonium Methosulfate, Sodium Lauroyl Lactylate, Sodium Hyaluronate, Cholesterol, Phenoxyethanol, Disodium Edta, Dipotassium Phosphate, Tocopherol, Phytosphingosine, Xanthan Gum, Ethylhexylglycerin",
+   "source": "data/products-master.json (app product list)",
+   "truth": [],
+   "note": ""
+  },
+  {
+   "brand": "CeraVe",
+   "name": "Resurfacing Retinol Serum",
+   "truth": [
+    "retinoid",
+    "niacinamide"
+   ],
+   "source": "https://www.cerave.com/skincare/serums/resurfacing-retinol-serum",
+   "note": "Citric acid 27th of 33 (pH adjuster).",
+   "ingredients": "AQUA/WATER/EAU, PROPANEDIOL, DIMETHICONE, CETEARYL ETHYLHEXANOATE, NIACINAMIDE, AMMONIUM POLYACRYLOYLDIMETHYL TAURATE, DIPOTASSIUM GLYCYRRHIZATE, HYDROGENATED LECITHIN, POTASSIUM PHOSPHATE, CERAMIDE NP, CERAMIDE AP, CERAMIDE EOP, CARBOMER, CETEARYL ALCOHOL, BEHENTRIMONIUM METHOSULFATE, DIMETHICONOL, LECITHIN, SODIUM CITRATE, RETINOL, SODIUM HYALURONATE, SODIUM LAUROYL LACTYLATE, CHOLESTEROL, PHENOXYETHANOL, ALCOHOL, ISOPROPYL MYRISTATE, CAPRYLYL GLYCOL, CITRIC ACID, TRISODIUM ETHYLENEDIAMINE DISUCCINATE, PENTYLENE GLYCOL, PHYTOSPHINGOSINE, XANTHAN GUM, POLYSORBATE 20, ETHYLHEXYLGLYCERIN"
+  },
+  {
+   "brand": "CeraVe",
+   "name": "Renewing SA Cleanser",
+   "truth": [
+    "bha",
+    "niacinamide"
+   ],
+   "source": "https://www.cerave.com/skincare/cleansers/renewing-sa-cleanser",
+   "note": "Gluconolactone is a PHA (not an AHA/BHA class in the database).",
+   "ingredients": "Aqua/Water/Eau, Cocamidopropyl Hydroxysultaine, Glycerin, Sodium Lauroyl Sarcosinate, Niacinamide, Gluconolactone, Peg-150 Pentaerythrityl Tetrastearate, Sodium Methyl Cocoyl Taurate, Zea Mays Oil/Corn Oil, Ceramide NP, Ceramide AP, Ceramide EOP, Carbomer, Calcium Gluconate, Sodium Chloride, Salicylic Acid, Sodium Benzoate, Sodium Lauroyl Lactylate, Cholecalciferol, Cholesterol, Phenoxyethanol, Disodium Edta, Tetrasodium Edta, Hydrolyzed Hyaluronic Acid, Phytosphingosine, Xanthan Gum, Ethylhexylglycerin"
+  },
+  {
+   "brand": "CeraVe",
+   "name": "PM Facial Moisturizing Lotion",
+   "truth": [
+    "niacinamide"
+   ],
+   "source": "https://www.cerave.com/skincare/moisturizers/pm-facial-moisturizing-lotion",
+   "ingredients": "AQUA / WATER / EAU, GLYCERIN, CAPRYLIC/CAPRIC TRIGLYCERIDE, NIACINAMIDE, CETEARYL ALCOHOL, POTASSIUM PHOSPHATE, CERAMIDE NP, CERAMIDE AP, CERAMIDE EOP, CARBOMER, DIMETHICONE, CETEARETH-20, BEHENTRIMONIUM METHOSULFATE, SODIUM LAUROYL LACTYLATE, SODIUM HYALURONATE, CHOLESTEROL, PHENOXYETHANOL, DISODIUM EDTA, DIPOTASSIUM PHOSPHATE, CAPRYLYL GLYCOL, PHYTOSPHINGOSINE, XANTHAN GUM, POLYGLYCERYL-3 DIISOSTEARATE, ETHYLHEXYLGLYCERIN"
+  },
+  {
+   "brand": "CeraVe",
+   "name": "Skin Renewing Vitamin C Serum",
+   "truth": [
+    "vitamin-c"
+   ],
+   "source": "https://www.cerave.com/skincare/serums/skin-renewing-vitamin-c-serum",
+   "ingredients": "WATER, ASCORBIC ACID, GLYCERIN, DIMETHICONE, CETEARYL ETHYLHEXANOATE, ALCOHOL DENAT., SODIUM HYDROXIDE, AMMONIUM POLYACRYLOYLDIMETHYL TAURATE, PANTHENOL, CERAMIDE NP, CERAMIDE AP, CERAMIDE EOP, CARBOMER, CETEARYL ALCOHOL, BEHENTRIMONIUM METHOSULFATE, SODIUM HYALURONATE, SODIUM LAUROYL LACTYLATE, CHOLESTEROL, PHENOXYETHANOL, TOCOPHERYL ACETATE, DISODIUM EDTA, ISOPROPYL MYRISTATE, CAPRYLYL GLYCOL, XANTHAN GUM, PHYTOSPHINGOSINE, ETHYLHEXYLGLYCERIN"
+  },
+  {
+   "brand": "CeraVe",
+   "name": "SA Lotion for Rough & Bumpy Skin",
+   "truth": [
+    "bha",
+    "aha"
+   ],
+   "source": "https://www.cerave.com/skincare/moisturizers/sa-lotion-for-rough-and-bumpy-skin",
+   "note": "Ammonium lactate is the lactic-acid (AHA) exfoliant the product is marketed with.",
+   "ingredients": "Aqua / Water / Eau, Glycerin, Paraffinum Liquidum / Mineral Oil / Huile Minerale, Triethanolamine, Salicylic Acid, Glyceryl Stearate, Ammonium Lactate, PEG-100 Stearate, Cetearyl Alcohol, Cetyl Alcohol, Zea Mays Oil / Corn Oil, Ceramide NP, Ceramide AP, Ceramide EOP, Carbomer, Behentrimonium Methosulfate, Dimethicone, Methylparaben, Sodium Lauroyl Lactylate, Cholecalciferol, Cholesterol, Disodium EDTA, Propylparaben, Hydrolyzed Hyaluronic Acid, Phytosphingosine, Xanthan Gum"
+  },
+  {
+   "brand": "CeraVe",
+   "name": "Skin Renewing Night Cream",
+   "truth": [
+    "niacinamide"
+   ],
+   "source": "https://www.cerave.com/skincare/moisturizers/skin-renewing-night-cream",
+   "note": "Citric acid 33rd of 40 (pH adjuster).",
+   "ingredients": "AQUA / WATER / EAU, GLYCERIN, CAPRYLIC/CAPRIC TRIGLYCERIDE, BUTYROSPERMUM PARKII BUTTER / SHEA BUTTER, DIMETHICONE/VINYL DIMETHICONE CROSSPOLYMER, CYCLOPENTASILOXANE, GLYCERYL STEARATE SE, CETYL ALCOHOL, DIMETHICONE, SACCHARIDE ISOMERATE, STEARIC ACID, PALMITIC ACID, GLYCINE SOJA STEROLS / SOYBEAN STEROLS, ALLANTOIN, CERAMIDE NP, CERAMIDE AP, CERAMIDE EOP, CARBOMER, NIACINAMIDE, CETEARYL ALCOHOL, BEHENTRIMONIUM METHOSULFATE, SODIUM HYDROXIDE, MYRISTIC ACID, SODIUM LAUROYL LACTYLATE, SODIUM BENZOATE, SODIUM CITRATE, SODIUM HYALURONATE, CHOLESTEROL, PHENOXYETHANOL, TOCOPHEROL, TRIPEPTIDE-1, LAURETH-9, CITRIC ACID, CAPROOYL TETRAPEPTIDE-3, BIOSACCHARIDE GUM-1, PHYTOSPHINGOSINE, XANTHAN GUM, DEXTRAN, ETHYLHEXYLGLYCERIN, BUTYLENE GLYCOL"
+  },
+  {
+   "brand": "CeraVe",
+   "name": "AM Facial Moisturizing Lotion SPF 30",
+   "truth": [
+    "niacinamide"
+   ],
+   "source": "https://www.cerave.com/skincare/moisturizers/am-facial-moisturizing-lotion-with-sunscreen",
+   "ingredients": "Homosalate 10%, Octinoxate 5%, Octocrylene 2%, Zinc Oxide 8%, WATER, NIACINAMIDE, CETEARYL ALCOHOL, GLYCERIN, PROPANEDIOL, DIMETHICONE, BEHENTRIMONIUM METHOSULFATE, BHT, CERAMIDE NP, CERAMIDE AP, CERAMIDE EOP, CARBOMER, TRIETHOXYCAPRYLYLSILANE, TRIETHYL CITRATE, SODIUM LAUROYL LACTYLATE, SODIUM HYALURONATE, CHOLESTEROL, ALUMINUM STARCH OCTENYLSUCCINATE, PHENOXYETHANOL, HYDROXYETHYLCELLULOSE, HYDROXYACETOPHENONE, CAPRYLYL GLYCOL, TRISODIUM ETHYLENEDIAMINE DISUCCINATE, PHYTOSPHINGOSINE, XANTHAN GUM, BENZOIC ACID"
+  },
+  {
+   "brand": "Pixi",
+   "name": "Glow Tonic",
+   "truth": [
+    "aha"
+   ],
+   "source": "https://skinsort.com/products/pixi-beauty/pixi-glow-tonic-glycolic-acid-toner",
+   "ingredients": "Water, Aloe Barbadensis Leaf Juice, Glycolic Acid, Butylene Glycol, Glycerin, Sodium Hydroxide, Hamamelis Virginiana Leaf Extract, Aesculus Hippocastanum Seed Extract, Hexylene Glycol, Fructose, Glucose, Sucrose, Urea, Dextrin, Alanine, Glutamic Acid, Aspartic Acid, Hexyl Nicotinate, Panax Ginseng Root Extract, Ethylhexylglycerin, Disodium EDTA, Biotin, Panthenol, PPG-26-Buteth-26, PEG-40 Hydrogenated Castor Oil, Phenoxyethanol, Parfum, Caramel, CI 14700"
+  },
+  {
+   "brand": "The Ordinary",
+   "name": "Lactic Acid 10% + HA",
+   "truth": [
+    "aha"
+   ],
+   "source": "https://skinsort.com/products/the-ordinary/lactic-acid-10-ha",
+   "ingredients": "Water, Lactic Acid, Glycerin, Pentylene Glycol, Propanediol, Sodium Hydroxide, Sodium Hyaluronate Crosspolymer, Tasmannia Lanceolata Fruit/Leaf Extract, Acacia Senegal Gum, Xanthan Gum, Isoceteth-20, Trisodium Ethylenediamine Disuccinate, Ethylhexylglycerin, 1,2-Hexanediol, Caprylyl Glycol"
+  },
+  {
+   "brand": "Differin",
+   "name": "Adapalene Gel 0.1% Acne Treatment",
+   "truth": [
+    "retinoid"
+   ],
+   "source": "https://skinsort.com/products/differin/adapalene-gel-0-1-acne-treatment",
+   "ingredients": "Adapalene 0.1%, Carbomer, Disodium EDTA, Methylparaben, Poloxamer 182, Propylene Glycol, Water, Sodium Hydroxide"
+  },
+  {
+   "brand": "The Ordinary",
+   "name": "Retinol 0.5% in Squalane",
+   "truth": [
+    "retinoid"
+   ],
+   "source": "https://skinsort.com/products/the-ordinary/retinol-0-5-in-squalane",
+   "ingredients": "Squalane, Caprylic/Capric Triglyceride, Simmondsia Chinensis Seed Oil, Retinol, Solanum Lycopersicum Fruit Extract, Rosmarinus Officinalis Leaf Extract, Hydroxymethoxyphenyl Decanone, BHT"
+  },
+  {
+   "brand": "The Ordinary",
+   "name": "Mandelic Acid 10% + HA",
+   "truth": [
+    "aha"
+   ],
+   "source": "https://skinsort.com/products/the-ordinary/mandelic-acid-10-ha",
+   "ingredients": "Propanediol, Water, Mandelic Acid, Glycerin, Dimethyl Isosorbide, Sodium Hyaluronate Crosspolymer, Tasmannia Lanceolata Fruit/Leaf Extract, Pentylene Glycol, Polysorbate 20, Sodium Hydroxide, Ethylhexylglycerin, 1,2-Hexanediol, Caprylyl Glycol"
+  },
+  {
+   "brand": "The Ordinary",
+   "name": "Ascorbyl Glucoside Solution 12%",
+   "truth": [
+    "vitamin-c"
+   ],
+   "source": "https://skinsort.com/products/the-ordinary/ascorbyl-glucoside-solution-12",
+   "ingredients": "Water, Ascorbyl Glucoside, Propanediol, Aminomethyl Propanol, Triethanolamine, Isoceteth-20, Xanthan Gum, Dimethyl Isosorbide, Ethoxydiglycol, Trisodium Ethylenediamine Disuccinate, 1,2-Hexanediol, Caprylyl Glycol"
+  },
+  {
+   "brand": "CeraVe",
+   "name": "Acne Foaming Cream Wash",
+   "truth": [
+    "benzoyl-peroxide",
+    "niacinamide"
+   ],
+   "source": "https://skinsort.com/products/cerave/acne-foaming-cream-wash",
+   "note": "Glycolic acid is 12th of 28 inactive ingredients and not marketed: labelled not an AHA treatment (debatable).",
+   "ingredients": "Benzoyl Peroxide 10%, Water, Glycerin, Propylene Glycol, Cocamidopropyl Hydroxysultaine, Sodium C14-16 Olefin Sulfonate, Potassium Hydroxide, Ceramide NP, Ceramide AP, Ceramide EOP, Carbomer, Niacinamide, Glycolic Acid, Trideceth-6, Triethyl Citrate, Sodium Citrate, Sodium Hyaluronate, Sodium Hydroxide, Sodium Lauroyl Lactylate, Cholesterol, Propanediol, Tetrasodium EDTA, Caprylyl Glycol, Diethylhexyl Sodium Sulfosuccinate, Phytosphingosine, Xanthan Gum, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Benzoic Acid, PEG-30 Dipolyhydroxystearate"
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "description": "HELD-OUT test set (Part 58): fetched and labelled AFTER the detector was frozen on the development set; labels from product names/claims, fixed before running.",
+ "classes": [
+  "retinoid",
+  "vitamin-c",
+  "niacinamide",
+  "aha",
+  "bha",
+  "benzoyl-peroxide"
+ ],
+ "set": "held-out",
+ "products": [
+  {
+   "brand": "The Ordinary",
+   "name": "Glycolic Acid 7% Toning Solution",
+   "truth": [
+    "aha"
+   ],
+   "source": "https://skinsort.com/products/the-ordinary/glycolic-acid-7-toning-solution",
+   "ingredients": "Water, Glycolic Acid, Rosa Damascena Flower Water, Centaurea Cyanus Flower Water, Aloe Barbadensis Leaf Water, Propanediol, Glycerin, Triethanolamine, Aminomethyl Propanol, Panax Ginseng Root Extract, Tasmannia Lanceolata Fruit/Leaf Extract, Aspartic Acid, Alanine, Glycine, Serine, Valine, Isoleucine, Proline, Threonine, Histidine, Phenylalanine, Glutamic Acid, Arginine, PCA, Sodium PCA, Sodium Lactate, Fructose, Glucose, Sucrose, Urea, Hexyl Nicotinate, Dextrin, Citric Acid, Polysorbate 20, Gellan Gum, Trisodium Ethylenediamine Disuccinate, Sodium Chloride, Hexylene Glycol, Potassium Sorbate, Sodium Benzoate, 1,2-Hexanediol, Caprylyl Glycol"
+  },
+  {
+   "brand": "The Ordinary",
+   "name": "Salicylic Acid 2% Solution",
+   "truth": [
+    "bha"
+   ],
+   "source": "https://skinsort.com/products/the-ordinary/salicylic-acid-2-solution",
+   "note": "Citric acid is a pH adjuster.",
+   "ingredients": "Salicylic Acid 2%, Cocamidopropyl Dimethylamine, Chlorphenesin, Citric Acid, Hydroxyethylcellulose, Phenoxyethanol, Polysorbate 20, Saccharide Isomerate, Sodium Citrate, Sodium Hydroxide, Water"
+  },
+  {
+   "brand": "The Ordinary",
+   "name": "Granactive Retinoid 2% Emulsion",
+   "truth": [
+    "retinoid"
+   ],
+   "source": "https://skinsort.com/products/the-ordinary/granactive-retinoid-2-emulsion",
+   "ingredients": "Water, Glycerin, Caprylic/Capric Triglyceride, Ethyl Linoleate, Propanediol, Dimethyl Isosorbide, Cetearyl Isononanoate, Bisabolol, Hydroxypinacolone Retinoate, Retinol, Tasmannia Lanceolata Fruit/Leaf Extract, Inulin Lauryl Carbamate, Glyceryl Stearate, Ceteareth-12, Ceteareth-20, Cetearyl Alcohol, Carrageenan, Xanthan Gum, Acacia Senegal Gum, Cetyl Palmitate, Sucrose Laurate, Polysorbate 20, Isoceteth-20, Rosmarinus Officinalis Leaf Extract, Hydroxymethoxyphenyl Decanone, Behentrimonium Chloride, Trisodium Ethylenediamine Disuccinate, Disodium EDTA, Dehydroacetic Acid, Benzoic Acid, Ethylhexylglycerin, Phenoxyethanol, Chlorphenesin"
+  },
+  {
+   "brand": "Cetaphil",
+   "name": "Gentle Skin Cleanser",
+   "truth": [
+    "niacinamide"
+   ],
+   "source": "https://skinsort.com/products/cetaphil/gentle-skin-cleanser",
+   "note": "UK formula. Citric acid last (pH adjuster).",
+   "ingredients": "Water, Glycerin, Cetearyl Alcohol, Panthenol, Niacinamide, Pantolactone, Xanthan Gum, Sodium Cocoyl Isethionate, Sodium Benzoate, Citric Acid"
+  },
+  {
+   "brand": "The INKEY List",
+   "name": "Retinol Serum",
+   "truth": [
+    "retinoid"
+   ],
+   "source": "https://skinsort.com/products/the-inkey-list/retinol-serum",
+   "note": "Retinoid is retinyl acetate. Tetrahexyldecyl ascorbate 22nd of 29, not marketed: vitamin C labelled absent.",
+   "ingredients": "Water, Glycerin, Butylene Glycol, Propanediol, Dicaprylyl Carbonate, Retinyl Acetate, Dimethicone, Phenoxyethanol, Hydroxyethyl Acrylate/Sodium Acryloyldimethyl Taurate Copolymer, Caprylyl Glycol, Phospholipids, Squalane, Glycine Soja Oil, Carbomer, Polysorbate 60, Tocopheryl Acetate, Glycolipids, Sodium Hydroxide, Sodium Phytate, Sorbitan Isostearate, Glycine Soja Sterols, Tetrahexyldecyl Ascorbate, Leuconostoc/Radish Root Ferment Filtrate, Hyaluronic Acid, Sodium Lactate, Tocopherol, Polysorbate 20, Palmitoyl Tetrapeptide-7, Palmitoyl Tripeptide-1"
+  },
+  {
+   "brand": "COSRX",
+   "name": "AHA 7 Whitehead Power Liquid",
+   "truth": [
+    "aha",
+    "niacinamide"
+   ],
+   "source": "https://skinsort.com/products/cosrx/aha-7-whitehead-power-liquid",
+   "ingredients": "Pyrus Malus Fruit Water, Butylene Glycol, Glycolic Acid, Niacinamide, Sodium Hydroxide, 1,2-Hexanediol, Panthenol, Sodium Hyaluronate, Xanthan Gum, Ethyl Hexanediol"
+  },
+  {
+   "brand": "Hada Labo",
+   "name": "Gokujyun Hyaluronic Acid Lotion",
+   "truth": [],
+   "source": "https://skinsort.com/products/hada-labo/gokujyun-hyaluronic-acid-lotion",
+   "ingredients": "Water, Butylene Glycol, Pentylene Glycol, Dipropylene Glycol, PPG-10 Methyl Glucose Ether, Diglycerin, Phenoxyethanol, Disodium Succinate, Sodium Hyaluronate, Disodium EDTA, Hydroxyethylcellulose, Succinic Acid, Sodium Acetylated Hyaluronate, Hydrolyzed Sodium Hyaluronate, Lactococcus/Hyaluronic Acid Ferment Filtrate"
+  },
+  {
+   "brand": "La Roche-Posay",
+   "name": "Effaclar Duo (+) Dual Action Acne Treatment",
+   "truth": [
+    "benzoyl-peroxide",
+    "bha"
+   ],
+   "source": "https://skinsort.com/products/la-roche-posay/effaclar-duo-dual-action-acne-treatment",
+   "note": "Capryloyl salicylic acid (LHA) is the marketed salicylic-acid exfoliant.",
+   "ingredients": "Benzoyl Peroxide 5.5%, Water, Isostearyl Alcohol, Glycerin, Pentylene Glycol, Silica, Carbomer, Capryloyl Salicylic Acid, Potassium Hydroxide, Tocopheryl Acetate, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Disodium EDTA, Epilobium Angustifolium Flower/Leaf/Stem Extract"
+  },
+  {
+   "brand": "Neutrogena",
+   "name": "Rapid Wrinkle Repair Retinol Regenerating Cream",
+   "truth": [
+    "retinoid"
+   ],
+   "source": "https://skinsort.com/products/neutrogena/rapid-wrinkle-repair-retinol-regenerating-cream",
+   "note": "Ascorbic acid is 30th of 30 and not marketed: vitamin C labelled absent.",
+   "ingredients": "Water, Pentaerythrityl Tetraethylhexanoate, Glycerin, Dimethicone, PPG-15 Stearyl Ether, Stearyl Alcohol, Cetearyl Alcohol, Butylene Glycol, Glyceryl Behenate, Ceteareth-20, Isohexadecane, Dimethicone Crosspolymer, Cyclopentasiloxane, Cellulose, Sodium Polyacrylate, Phenoxyethanol, Caprylyl Glycol, Sodium Acryloyldimethyltaurate/Vp Crosspolymer, Polyacrylamide, C13-14 Isoparaffin, Chlorphenesin, Polysorbate 20, Hydrolyzed Myrtus Communis Leaf Extract, Retinol, BHT, Sodium Hyaluronate, Disodium EDTA, Sodium Hydroxide, Laureth-7, Ascorbic Acid"
+  },
+  {
+   "brand": "Some By Mi",
+   "name": "AHA BHA PHA 30 Days Miracle Toner",
+   "truth": [
+    "aha",
+    "bha",
+    "niacinamide"
+   ],
+   "source": "https://skinsort.com/products/some-by-mi/aha-bha-pha-30-days-miracle-toner",
+   "note": "Marketed as AHA + BHA; its AHA is citric acid (21st of 27).",
+   "ingredients": "Water, Butylene Glycol, Dipropylene Glycol, Glycerin, Niacinamide, Melaleuca Alternifolia Leaf Water, Polyglyceryl-4 Caprate, Carica Papaya Fruit Extract, Lens Esculenta Seed Extract, Hamamelis Virginiana Extract, Nelumbo Nucifera Flower Extract, Swiftlet Nest Extract, Sodium Hyaluronate, Fructan, Allantoin, Adenosine, Hydroxyethyl Urea, Xylitol, Salicylic Acid, Lactobionic Acid, Citric Acid, Sodium Citrate, 1,2-Hexanediol, Benzyl Glycol, Ethylhexylglycerin, Raspberry Ketone, Mentha Piperita Oil"
+  }
+ ]
+}

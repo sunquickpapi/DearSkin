@@ -25,32 +25,44 @@ class AuthPage {
      * Setup tab switching
      */
     setupTabSwitching() {
-        const tabs = document.querySelectorAll('.auth-tab, .switch-tab');
         const forms = document.querySelectorAll('.auth-form');
+        const footer = document.getElementById('authFooter');
 
-        tabs.forEach(tab => {
-            tab.addEventListener('click', (e) => {
-                e.preventDefault();
-                const targetTab = tab.dataset.tab;
+        // Global delegation for anything that switches tabs
+        document.addEventListener('click', (e) => {
+            const tabBtn = e.target.closest('.auth-tab, .switch-tab');
+            if (!tabBtn) return;
 
-                // Update tab buttons
-                document.querySelectorAll('.auth-tab').forEach(t => {
-                    t.classList.remove('active');
-                });
-                const activeTabBtn = document.querySelector(`.auth-tab[data-tab="${targetTab}"]`);
-                if (activeTabBtn) {
-                    activeTabBtn.classList.add('active');
-                }
+            e.preventDefault();
+            const targetTab = tabBtn.dataset.tab;
+            if (!targetTab) return;
 
-                // Update forms
-                forms.forEach(form => {
-                    form.classList.remove('active');
-                });
-                const activeForm = document.getElementById(`${targetTab}Form`);
-                if (activeForm) {
-                    activeForm.classList.add('active');
-                }
+            // Update tab buttons
+            document.querySelectorAll('.auth-tab').forEach(t => {
+                t.classList.remove('active');
             });
+            const activeTabBtn = document.querySelector(`.auth-tab[data-tab="${targetTab}"]`);
+            if (activeTabBtn) {
+                activeTabBtn.classList.add('active');
+            }
+
+            // Update forms
+            forms.forEach(form => {
+                form.classList.remove('active');
+            });
+            const activeForm = document.getElementById(`${targetTab}Form`);
+            if (activeForm) {
+                activeForm.classList.add('active');
+            }
+
+            // Update footer text dynamically
+            if (footer) {
+                if (targetTab === 'signin') {
+                    footer.innerHTML = `<p>Don't have an account? <a href="#" class="switch-tab" data-tab="signup">Sign up</a></p>`;
+                } else {
+                    footer.innerHTML = `<p>Already have an account? <a href="#" class="switch-tab" data-tab="signin">Sign in</a></p>`;
+                }
+            }
         });
     }
 
@@ -106,12 +118,29 @@ class AuthPage {
     checkExistingAuth() {
         let isInitialCheck = true; // Flag to detect if this is the initial page load
 
-        firebase.auth().onAuthStateChanged((user) => {
-            // Only redirect on initial page load if user is already signed in
-            // Don't redirect during signup or active sign-in process
-            if (user && isInitialCheck && !this.isSigningUp && !this.isSigningIn) {
-                console.log('✅ User already signed in on page load:', user.email);
-                this.handleExistingUserRedirect();
+        firebase.auth().onAuthStateChanged(async (user) => {
+            if (user) {
+                // Only redirect on initial page load if user is already signed in
+                // Don't redirect during signup or active sign-in process
+                if (isInitialCheck && !this.isSigningUp && !this.isSigningIn) {
+                    isInitialCheck = false;
+                    console.log('✅ User already signed in on page load:', user.email);
+
+                    // If biometric lock is enabled, Face ID gates entry to the
+                    // already-active Firebase session — no stored password needed.
+                    if (window.BiometricAuth && window.BiometricAuth.isEnabled()) {
+                        console.log('🔑 Biometric lock enabled — requiring Face ID...');
+                        const passed = await window.BiometricAuth.authenticate();
+                        if (!passed) {
+                            console.log('⚠️ Biometric verification failed/cancelled — staying on login page');
+                            await firebase.auth().signOut();
+                            return;
+                        }
+                        console.log('✅ Biometric verification successful');
+                    }
+
+                    this.handleExistingUserRedirect();
+                }
             }
 
             // After first check, set flag to false
@@ -160,6 +189,27 @@ class AuthPage {
 
             // Sign in with Firebase
             await window.FirebaseAuthManager.signIn(email, password);
+
+            // If 2FA is enabled for this account, require a valid TOTP code before proceeding
+            if (window.TOTPAuth) {
+                const user = firebase.auth().currentUser;
+                const secret = user ? await window.TOTPAuth.getSecret(user.uid) : null;
+                if (secret) {
+                    const verified = await window.TOTPAuth.promptForCode(secret);
+                    if (!verified) {
+                        // User cancelled — sign back out and abort
+                        await firebase.auth().signOut();
+                        this.isSigningIn = false;
+                        this.setButtonLoading(submitBtn, false, 'Sign In');
+                        return;
+                    }
+                }
+            }
+
+            // After successful sign-in, prompt biometric enrollment
+            if (window.BiometricAuth) {
+                await window.BiometricAuth.promptToEnable();
+            }
 
             // Check if user has completed onboarding
             const hasCompletedOnboarding = await this.checkOnboardingStatus();
@@ -217,6 +267,11 @@ class AuthPage {
 
             // Sign up with Firebase
             await window.FirebaseAuthManager.signUp(email, password, name);
+
+            // Clear any lingering local data BEFORE the first session starts
+            if (window.StorageManager) {
+                await window.StorageManager.clearAllData();
+            }
 
             // Immediately sign out the user before auth state listener can redirect
             await firebase.auth().signOut();
@@ -356,7 +411,22 @@ class AuthPage {
      */
     async checkOnboardingStatus() {
         try {
+            // Check local storage first (fastest and handles offline/lag)
+            const localProfile = StorageManager.load('userProfile');
+            if (localProfile && localProfile.onboardingCompleted) {
+                console.log('✅ Local onboarding check passed');
+                return true;
+            }
+
             const user = firebase.auth().currentUser;
+            if (user) {
+                const uidFlag = localStorage.getItem(`onboarding_${user.uid}`);
+                if (uidFlag === 'true') {
+                    console.log('✅ UID-keyed onboarding flag found, skipping onboarding');
+                    return true;
+                }
+            }
+
             if (!user) {
                 console.log('❌ No user signed in, cannot check onboarding status');
                 return false;
@@ -365,11 +435,33 @@ class AuthPage {
             console.log('🔍 Checking onboarding status for user:', user.email);
 
             const db = window.firebaseDb;
-            const userDoc = await db.collection('users').doc(user.uid).get();
+            const userDoc = await retryWithBackoff(
+                () => Promise.race([
+                    db.collection('users').doc(user.uid).get(),
+                    new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error('Onboarding check timeout')), 6000)
+                    )
+                ]),
+                { maxRetries: 3, baseDelay: 1000, fallback: null }
+            );
+            if (!userDoc) {
+                console.warn('⚠️ All retries failed for onboarding check');
+                return false;
+            }
 
             if (userDoc.exists) {
                 const data = userDoc.data();
-                const hasCompleted = data.profile?.onboardingCompleted === true;
+                // If onboardingCompleted is explicitly false, never treat as completed
+                const explicitlyIncomplete = data.onboardingCompleted === false || 
+                                              data.profile?.onboardingCompleted === false;
+
+                const hasCompleted = !explicitlyIncomplete && (
+                    data.onboardingCompleted === true ||
+                    data.profile?.onboardingCompleted === true ||
+                    !!(data.skinType || data.profile?.skinType) ||
+                    !!(data.goals && data.goals.length > 0) ||
+                    !!(data.profile?.goals && data.profile.goals.length > 0)
+                );
 
                 console.log('📄 User document found. Onboarding completed:', hasCompleted);
 
@@ -377,6 +469,21 @@ class AuthPage {
                     console.log('➡️ Redirecting to onboarding page...');
                 } else {
                     console.log('➡️ Redirecting to main app...');
+                    // Set UID-keyed flag so future checks skip Firestore on this device
+                    localStorage.setItem(`onboarding_${user.uid}`, 'true');
+
+                    // Populate local storage so index.html loads immediately with real user info
+                    StorageManager.save('userProfile', {
+                        onboardingCompleted: true,
+                        name: data.name || data.profile?.name || user.displayName || user.email.split('@')[0],
+                        email: data.email || data.profile?.email || user.email,
+                        skinType: data.skinType || data.profile?.skinType || '',
+                        concerns: data.concerns || data.profile?.concerns || [],
+                        ageRange: data.ageRange || data.profile?.ageRange || '',
+                        goals: data.goals || data.profile?.goals || [],
+                        routineTimes: data.routineTimes || data.profile?.routineTimes || [],
+                        notificationsEnabled: data.notificationsEnabled || data.profile?.notificationsEnabled || false
+                    });
                 }
 
                 return hasCompleted;
@@ -415,10 +522,15 @@ class AuthPage {
 
 // Initialize auth page when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-    // Wait for Firebase to initialize
-    setTimeout(() => {
-        new AuthPage();
-    }, 500);
+    // Poll for actual Firebase readiness instead of a blind delay
+    const initWhenReady = () => {
+        if (window.firebase && window.firebaseAuth && window.firebaseDb) {
+            window.AuthManager = new AuthPage();
+        } else {
+            setTimeout(initWhenReady, 50);
+        }
+    };
+    initWhenReady();
 });
 
 // Add spin animation

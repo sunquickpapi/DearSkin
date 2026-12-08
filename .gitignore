@@ -1,0 +1,29 @@
+# ---- dependencies and build output (recreate with: npm install && npm run build && npx cap sync)
+node_modules/
+www/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+ios/capacitor-cordova-ios-plugins/
+ios/App/Pods/
+ios/App/build/
+ios/App/output/
+DerivedData/
+**/xcuserdata/
+
+# ---- Keys stay on this Mac (copy the *.example.js files and fill them in)
+js/firebase-config.js
+js/app-secrets.js
+
+# ---- backups, scratch and retired code
+*.bak
+*.bak-*
+*.before-*
+_to_delete/
+_retired/
+scratch/
+*.zip
+
+# ---- macOS
+.DS_Store
+Icon[\r]

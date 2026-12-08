@@ -5,39 +5,42 @@
 
 /* === CSS Custom Properties === */
 :root {
-  /* Color Palette - Caring & Calming */
-  --color-primary: hsl(340, 75%, 65%);
-  --color-primary-light: hsl(340, 75%, 75%);
-  --color-primary-dark: hsl(340, 75%, 55%);
+  /* New Palette - Earthy Luxury (Dark Brown, Taupe, Beige, Cream) */
+  --color-primary: hsl(7, 28%, 19%);
+  --color-primary-rgb: 62, 37, 34;
+  --color-border-rgb: 220, 220, 220;
+  --color-primary-light: hsl(7, 28%, 30%);
+  --color-primary-dark: hsl(7, 20%, 12%);
 
-  --color-secondary: hsl(200, 70%, 60%);
-  --color-secondary-light: hsl(200, 70%, 70%);
-  --color-secondary-dark: hsl(200, 70%, 50%);
+  --color-secondary: hsl(16, 17%, 47%);
+  --color-secondary-light: hsl(16, 17%, 57%);
+  --color-secondary-dark: hsl(16, 17%, 37%);
 
-  --color-accent: hsl(160, 60%, 55%);
-  --color-accent-light: hsl(160, 60%, 65%);
+  --color-accent: hsl(30, 52%, 65%);
+  --color-accent-light: hsl(30, 52%, 75%);
 
-  --color-warning: hsl(35, 90%, 60%);
-  --color-danger: hsl(0, 75%, 60%);
-  --color-success: hsl(140, 60%, 50%);
+  --color-warning: hsl(35, 90%, 55%);
+  --color-danger: hsl(0, 60%, 50%);
+  --color-success: hsl(140, 40%, 45%);
 
   /* Neutrals */
-  --color-bg: hsl(220, 20%, 98%);
+  --color-bg: hsl(0, 0%, 98%);
   --color-surface: hsl(0, 0%, 100%);
-  --color-surface-elevated: hsl(220, 20%, 99%);
+  --color-surface-elevated: hsl(0, 0%, 99%);
 
-  --color-text: hsl(220, 20%, 15%);
-  --color-text-secondary: hsl(220, 15%, 45%);
-  --color-text-tertiary: hsl(220, 10%, 65%);
+  --color-text: hsl(7, 25%, 12%);
+  --color-text-secondary: hsl(16, 15%, 40%);
+  --color-text-tertiary: hsl(16, 10%, 65%);
 
-  --color-border: hsl(220, 15%, 90%);
-  --color-border-focus: var(--color-primary);
+  --color-border: hsla(7, 28%, 19%, 0.1);
+  --color-border-focus: var(--color-accent);
 
   /* Gradients */
+  --h-primary: 7; --s-primary: 28%; --l-primary: 19%;
   --gradient-primary: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
   --gradient-secondary: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-accent) 100%);
-  --gradient-surface: linear-gradient(145deg, hsl(0, 0%, 100%) 0%, hsl(220, 20%, 99%) 100%);
-  --gradient-glow: radial-gradient(circle at 50% 0%, hsla(340, 75%, 65%, 0.1) 0%, transparent 70%);
+  --gradient-surface: linear-gradient(145deg, hsl(0, 0%, 100%) 0%, hsl(0, 0%, 99%) 100%);
+  --gradient-glow: radial-gradient(circle at 50% 0%, hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1) 0%, transparent 70%);
 
   /* Spacing */
   --space-xs: 0.25rem;
@@ -70,13 +73,13 @@
   --line-height-normal: 1.5;
   --line-height-relaxed: 1.75;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 3px hsla(220, 20%, 15%, 0.08);
-  --shadow-md: 0 4px 12px hsla(220, 20%, 15%, 0.1);
-  --shadow-lg: 0 8px 24px hsla(220, 20%, 15%, 0.12);
-  --shadow-xl: 0 16px 48px hsla(220, 20%, 15%, 0.15);
-  --shadow-glow: 0 0 24px hsla(340, 75%, 65%, 0.3);
-  --shadow-secondary: 0 0 20px hsla(200, 70%, 60%, 0.2);
+  /* Shadows - Apple-like Softness */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.08);
+  --shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.12);
+  --shadow-glow: 0 0 30px hsla(7, 28%, 19%, 0.12);
+  --shadow-secondary: 0 0 25px hsla(16, 17%, 47%, 0.08);
 
   /* Border Radius */
   --radius-sm: 0.375rem;
@@ -95,7 +98,17 @@
   --z-dropdown: 100;
   --z-sticky: 200;
   --z-modal: 300;
-  --z-toast: 400;
+  --z-toast: 250000; /* above every modal (product sheet 20000, dialogs 200000): messages were hidden behind the Add Product form (Part 61) */
+
+  /* Safe Area Insets for iOS */
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+
+  /* Mobile Top Gradient Theme Colors */
+  --top-gradient-bg: #F3E5DC;
+  --top-gradient-bg-transparent: rgba(243, 229, 220, 0);
 }
 
 /* Dark Theme */
@@ -117,6 +130,10 @@
   --shadow-md: 0 4px 12px hsla(0, 0%, 0%, 0.4);
   --shadow-lg: 0 8px 24px hsla(0, 0%, 0%, 0.5);
   --shadow-xl: 0 16px 48px hsla(0, 0%, 0%, 0.6);
+
+  /* Mobile Top Gradient Theme Colors */
+  --top-gradient-bg: hsl(220, 20%, 10%);
+  --top-gradient-bg-transparent: rgba(20, 26, 31, 0);
 }
 
 /* High Contrast Theme */
@@ -138,6 +155,29 @@
   --shadow-sm: 0 0 0 2px var(--color-border);
   --shadow-md: 0 0 0 3px var(--color-border);
   --shadow-lg: 0 0 0 4px var(--color-border);
+
+  /* Mobile Top Gradient Theme Colors */
+  --top-gradient-bg: hsl(0, 0%, 0%);
+  --top-gradient-bg-transparent: rgba(0, 0, 0, 0);
+}
+
+/* Palette 2: Clean Clinical (Muted Blue, Deep Ocean Blue, Pure White) */
+[data-palette="clinical"] {
+  --color-primary: #19719C;
+  --color-primary-light: #83B3CA;
+  --color-primary-dark: #125576;
+
+  --color-secondary: #83B3CA;
+  --color-secondary-light: #A7C9D9;
+  --color-secondary-dark: #6299B3;
+
+  --color-accent: #2A9D8F; /* Complementary Clinical Teal */
+  --color-accent-light: #48BCAE;
+  
+  --h-primary: 199; --s-primary: 72%; --l-primary: 35%; /* #19719C equivalent */
+  
+  --color-border-focus: var(--color-primary);
+  --shadow-glow: 0 0 24px rgba(25, 113, 156, 0.4);
 }
 
 /* === Base Styles === */
@@ -196,9 +236,10 @@ h4,
 h5,
 h6 {
   font-family: var(--font-display);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-tight);
+  font-weight: 700;
+  line-height: 1.1;
   margin-bottom: var(--space-md);
+  letter-spacing: -0.022em; /* SF Pro Display style tracking */
 }
 
 h1 {
@@ -260,9 +301,9 @@ a:focus-visible {
 
 .container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 0 var(--space-lg);
+  padding: 0 var(--space-md);
 }
 
 .text-center {
@@ -418,6 +459,8 @@ a:focus-visible {
 .form-select,
 .form-textarea {
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: var(--space-sm) var(--space-md);
   font-family: var(--font-sans);
   font-size: var(--font-size-base);
@@ -605,6 +648,16 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+}
+
+.app-header {
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    padding-top: var(--safe-area-top);
 }
 
 .toast {
@@ -825,4 +878,322 @@ a:focus-visible {
 
 .slide-up {
   animation: slideUp var(--transition-base);
+}
+
+/* Profile Dropdown Card Styles */
+.profile-dropdown-card {
+    position: absolute;
+    top: calc(100% + 15px);
+    left: -20px;
+    width: 340px;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 28px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.8);
+    z-index: 2600;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    transform-origin: top left;
+    animation: dropdownOpen 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dropdownOpen {
+    from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.dropdown-arrow-tip {
+    position: absolute;
+    top: -8px;
+    left: 45px;
+    width: 16px;
+    height: 16px;
+    background: white;
+    transform: rotate(45deg);
+    border-top: 1px solid rgba(0,0,0,0.05);
+    border-left: 1px solid rgba(0,0,0,0.05);
+}
+
+.dropdown-mini-snapshot {
+    background: #fdfaf9;
+    border-radius: 20px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid rgba(62, 37, 34, 0.05);
+}
+
+.mini-score-container {
+    position: relative;
+    width: 70px;
+    height: 70px;
+}
+
+.mini-score-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.mini-bg {
+    fill: none;
+    stroke: rgba(62, 37, 34, 0.05);
+    stroke-width: 8;
+}
+
+.mini-fill {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 282.7;
+    stroke-dashoffset: 282.7;
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mini-score-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mini-score-num {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--color-text);
+}
+
+.mini-score-sparkle {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    background: white;
+    color: var(--color-primary);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.mini-snapshot-info h4 {
+    font-size: 13px;
+    margin: 0;
+    color: var(--color-text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.mini-score-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--color-text);
+    line-height: 1;
+    margin: 2px 0;
+}
+
+.mini-last-date {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    margin: 0;
+}
+
+.dropdown-menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 16px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+    text-align: left;
+}
+
+.dropdown-item:hover {
+    background: rgba(62, 37, 34, 0.04);
+}
+
+.item-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(62, 37, 34, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+    transition: all 0.2s ease;
+}
+
+.dropdown-item:hover .item-icon {
+    background: var(--color-primary);
+    color: white;
+}
+
+.dropdown-item span {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.item-content {
+    flex: 1;
+}
+
+.item-content span {
+    display: block;
+}
+
+.item-content p {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    margin: 0;
+}
+
+.dropdown-item .chevron {
+    color: var(--color-text-tertiary);
+    opacity: 0.5;
+}
+
+.dropdown-footer {
+    padding-top: 12px;
+    border-top: 1px solid rgba(0,0,0,0.05);
+}
+
+.btn-signout-mini {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 16px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--color-danger);
+    font-weight: 700;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.btn-signout-mini:hover {
+    background: rgba(239, 68, 68, 0.05);
+}
+
+/* Arrow rotation on toggle */
+.user-profile.active #profileArrow {
+    transform: rotate(180deg);
+}
+
+/* Profile Dropdown Plan Section Styles */
+.dropdown-plan-section {
+    padding: 0 16px 12px 16px;
+}
+
+.dropdown-plan-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(52, 199, 89, 0.10);
+    border: 1px solid rgba(52, 199, 89, 0.25);
+    border-radius: 14px;
+    padding: 12px 14px;
+}
+
+.plan-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(52, 199, 89, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #27AE60;
+    flex-shrink: 0;
+}
+
+.plan-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1;
+}
+
+.plan-label {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.plan-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #27AE60;
+    letter-spacing: -0.01em;
+}
+
+.plan-tag {
+    font-size: 10px;
+    font-weight: 700;
+    color: #27AE60;
+    background: rgba(52, 199, 89, 0.15);
+    border-radius: 6px;
+    padding: 3px 8px;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+}
+
+/* Premium Plan Theme Override (Indigo/Purple) */
+.dropdown-plan-badge.plan-premium {
+    background: rgba(88, 86, 214, 0.10) !important;
+    border-color: rgba(88, 86, 214, 0.25) !important;
+}
+.dropdown-plan-badge.plan-premium .plan-icon {
+    background: rgba(88, 86, 214, 0.15) !important;
+    color: #5856D6 !important;
+}
+.dropdown-plan-badge.plan-premium .plan-name {
+    color: #5856D6 !important;
+}
+.dropdown-plan-badge.plan-premium .plan-tag {
+    color: #5856D6 !important;
+    background: rgba(88, 86, 214, 0.15) !important;
+}
+
+/* Pro Plan Theme Override (Gold/Orange) */
+.dropdown-plan-badge.plan-pro {
+    background: rgba(255, 149, 0, 0.10) !important;
+    border-color: rgba(255, 149, 0, 0.25) !important;
+}
+.dropdown-plan-badge.plan-pro .plan-icon {
+    background: rgba(255, 149, 0, 0.15) !important;
+    color: #FF9500 !important;
+}
+.dropdown-plan-badge.plan-pro .plan-name {
+    color: #FF9500 !important;
+}
+.dropdown-plan-badge.plan-pro .plan-tag {
+    color: #FF9500 !important;
+    background: rgba(255, 149, 0, 0.15) !important;
 }

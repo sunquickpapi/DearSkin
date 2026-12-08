@@ -1,0 +1,42 @@
+[
+    {
+        "name": "Salicylic Acid Daily Gentle Cleanser",
+        "brand": "Cosrx",
+        "category": "Cleanser",
+        "ingredients": "Water, Glycerin, Myristic Acid, Stearic Acid, Potassium Hydroxide, Lauric Acid, Butylene Glycol, Glycol Distearate, Polysorbate 80, Sodium Methyl Cocoyl Taurate, Salicylic Acid, Cocamidopropyl Betaine, PEG-60 Hydrogenated Castor Oil, Citrus Limon (Lemon) Fruit Oil, Sodium Chloride, Melaleuca Alternifolia (Tea Tree) Leaf Oil, Caprylyl Glycol, Ethylhexylglycerin, Salix Alba (Willow) Bark Water, 1,2-Hexanediol, Ethyl Hexanediol, Citric Acid, Disodium EDTA",
+        "photo": "https://m.media-amazon.com/images/I/51r2X7yHnNL._SL1000_.jpg",
+        "source": "Local Discovery"
+    },
+    {
+        "name": "Hydrating Facial Cleanser",
+        "brand": "CeraVe",
+        "category": "Cleanser",
+        "ingredients": "Aqua / Water / Eau, Glycerin, Cetearyl Alcohol, Peg-40 Stearate, Stearyl Alcohol, Potassium Phosphate, Ceramide Np, Ceramide Ap, Ceramide Eop, Carbomer, Glyceryl Stearate, Behentrimonium Methosulfate, Sodium Lauroyl Lactylate, Sodium Hyaluronate, Cholesterol, Phenoxyethanol, Disodium Edta, Dipotassium Phosphate, Tocopherol, Phytosphingosine, Xanthan Gum, Cetyl Alcohol, Ethylhexylglycerin",
+        "photo": "https://m.media-amazon.com/images/I/61K8PjF9KxL._SL1500_.jpg",
+        "source": "Local Discovery"
+    },
+    {
+        "name": "Niacinamide 10% + Zinc 1%",
+        "brand": "The Ordinary",
+        "category": "Serum",
+        "ingredients": "Aqua (Water), Niacinamide, Pentylene Glycol, Zinc PCA, Dimethyl Isosorbide, Tamarindus Indica Seed Gum, Xanthan Gum, Isoceteth-20, Ethoxydiglycol, Phenoxyethanol, Chlorphenesin",
+        "photo": "https://m.media-amazon.com/images/I/51B8H9E9ZVL._SL1000_.jpg",
+        "source": "Local Discovery"
+    },
+    {
+        "name": "BHA Blackhead Power Liquid",
+        "brand": "Cosrx",
+        "category": "Treatment",
+        "ingredients": "Salix Alba (Willow) Bark Water, Butylene Glycol, Betaine Salicylate, Niacinamide, 1,2-Hexanediol, Arginine, Panthenol, Sodium Hyaluronate, Xanthan Gum, Ethyl Hexanediol",
+        "photo": "https://m.media-amazon.com/images/I/51Z9o+E7vRL._SL1000_.jpg",
+        "source": "Local Discovery"
+    },
+    {
+        "name": "Moisturizing Cream",
+        "brand": "CeraVe",
+        "category": "Moisturizer",
+        "ingredients": "Aqua / Water / Eau, Glycerin, Cetearyl Alcohol, Caprylic/Capric Triglyceride, Cetyl Alcohol, Ceteareth-20, Petrolatum, Potassium Phosphate, Ceramide Np, Ceramide Ap, Ceramide Eop, Carbomer, Dimethicone, Behentrimonium Methosulfate, Sodium Lauroyl Lactylate, Sodium Hyaluronate, Cholesterol, Phenoxyethanol, Disodium Edta, Dipotassium Phosphate, Tocopherol, Phytosphingosine, Xanthan Gum, Ethylhexylglycerin",
+        "photo": "https://m.media-amazon.com/images/I/61S7Udqm9NL._SL1500_.jpg",
+        "source": "Local Discovery"
+    }
+]

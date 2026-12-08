@@ -196,84 +196,130 @@ const onboarding = {
      * Complete onboarding
      */
     async complete() {
+        console.log('🏁 onboarding.complete() called');
+        
+        if (this.isCompleting) {
+            console.warn('⚠️ Already completing, ignoring click');
+            return;
+        }
+        
         if (!this.validateCurrentStep()) {
+            console.warn('❌ Validation failed for current step');
             return;
         }
 
-        // Save final step data
-        this.saveCurrentStepData();
-
-        // Get current Firebase user
-        const currentUser = firebase.auth().currentUser;
-        if (!currentUser) {
-            showToast('Please sign in to continue', 'error');
-            window.location.href = 'auth.html';
-            return;
+        const completeBtn = document.getElementById('completeOnboardingBtn');
+        this.isCompleting = true;
+        
+        // Show loading state
+        if (completeBtn) {
+            completeBtn.disabled = true;
+            completeBtn.innerHTML = '<span class="loading-spinner"></span> Finishing...';
+            console.log('⏳ Button set to loading state');
         }
 
-        // Get email from Firebase Auth user
-        this.userData.email = currentUser.email;
-
-        // Add metadata
-        this.userData.onboardingCompleted = true;
-        this.userData.onboardingDate = new Date().toISOString();
-        this.userData.version = '1.0';
-
-        // Save to local storage
-        StorageManager.save('userProfile', this.userData);
-
-        // Initialize default settings
-        const defaultSettings = {
-            theme: 'light',
-            fontSize: 'normal',
-            reducedMotion: false,
-            voiceEnabled: false,
-            voiceRate: 1
-        };
-        StorageManager.save('accessibilitySettings', defaultSettings);
-
-        // Initialize empty routine history
-        StorageManager.save('routineHistory', []);
-
-        // Save onboarding data to Firestore
         try {
-            const db = window.firebaseDb;
-            await db.collection('users').doc(currentUser.uid).update({
-                'profile.onboardingCompleted': true,
-                'profile.name': this.userData.name || currentUser.displayName || '',
-                'profile.ageRange': this.userData.ageRange || '',
-                'profile.knowledge': this.userData.knowledge || '',
-                'profile.skinType': this.userData.skinType || '',
-                'profile.concerns': this.userData.concerns || [],
-                'profile.stressLevel': this.userData.stressLevel || '3',
-                'profile.sleepHours': this.userData.sleepHours || '7-8',
-                'profile.hydration': this.userData.hydration || 'moderate',
-                'profile.climate': this.userData.climate || '',
-                'profile.goals': this.userData.goals || [],
-                'profile.routineTimes': this.userData.routineTimes || [],
-                'profile.notificationsEnabled': this.userData.notificationsEnabled || false,
-                'onboardingDate': firebase.firestore.FieldValue.serverTimestamp(),
-                'updatedAt': firebase.firestore.FieldValue.serverTimestamp()
+            console.log('💾 Saving step data...');
+            this.saveCurrentStepData();
+
+            const currentUser = firebase.auth().currentUser;
+            if (!currentUser) {
+                console.error('❌ No current user found');
+                showToast('Please sign in to continue', 'error');
+                window.location.href = 'auth.html';
+                return;
+            }
+
+            console.log('👤 User identified:', currentUser.email);
+            this.userData.email = currentUser.email;
+            this.userData.onboardingCompleted = true;
+            this.userData.onboardingDate = new Date().toISOString();
+
+            console.log('📦 Saving to localStorage...');
+            StorageManager.save('userProfile', this.userData);
+            // Set UID-keyed flag so future sign-ins skip Firestore check on this device
+            localStorage.setItem(`onboarding_${currentUser.uid}`, 'true');
+            StorageManager.save('accessibilitySettings', {
+                theme: 'light',
+                fontSize: 'normal',
+                reducedMotion: false,
+                voiceEnabled: false,
+                voiceRate: 1
             });
+            StorageManager.save('routineHistory', []);
 
-            console.log('✅ Onboarding data saved to Firestore');
+            console.log('🔥 Saving to Firestore...');
+            try {
+                const db = window.firebaseDb;
+                // We use a shorter timeout for the Firestore write to avoid hanging the UI
+                await Promise.race([
+                    db.collection('users').doc(currentUser.uid).set({
+                        profile: {
+                            onboardingCompleted: true,
+                            name: this.userData.name || currentUser.displayName || '',
+                            email: currentUser.email || this.userData.email || '',
+                            photoURL: currentUser.photoURL || '',
+                            ageRange: this.userData.ageRange || '',
+                            knowledge: this.userData.knowledge || '',
+                            skinType: this.userData.skinType || '',
+                            concerns: this.userData.concerns || [],
+                            stressLevel: this.userData.stressLevel || '3',
+                            sleepHours: this.userData.sleepHours || '7-8',
+                            hydration: this.userData.hydration || 'moderate',
+                            climate: this.userData.climate || '',
+                            goals: this.userData.goals || [],
+                            routineTimes: this.userData.routineTimes || [],
+                            notificationsEnabled: this.userData.notificationsEnabled || false
+                        },
+                        onboardingDate: firebase.firestore.FieldValue.serverTimestamp(),
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true }),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 15000))
+                ]);
+                console.log('✅ Firestore save successful');
+            } catch (dbError) {
+                console.error('⚠️ Firestore save failed or timed out:', dbError);
+                // We continue anyway because localStorage is updated
+            }
+
+            showToast('Welcome to DearSkin! 🎉', 'success', 2000);
+
+            // Safer notification request
+            if (this.userData.notificationsEnabled && window.Notification && typeof Notification.requestPermission === 'function') {
+                console.log('🔔 Requesting notification permission...');
+                try {
+                    const permission = Notification.requestPermission();
+                    if (permission && typeof permission.then === 'function') {
+                        permission.catch(e => console.warn('Notification permission error:', e));
+                    }
+                } catch (e) {
+                    console.warn('Error calling requestPermission:', e);
+                }
+            }
+
+            console.log('🚀 Redirecting to dashboard...');
+            setTimeout(() => {
+                window.location.replace('index.html');
+            }, 1000);
+
         } catch (error) {
-            console.error('Error saving onboarding data to Firestore:', error);
-            // Don't block the user if Firestore save fails
+            console.error('❌ Critical error during completion:', error);
+            showToast('Something went wrong, but your progress was saved.', 'warning');
+            setTimeout(() => {
+                window.location.replace('index.html');
+            }, 2000);
+        } finally {
+            // Safety timeout to reset the button if something goes horribly wrong
+            setTimeout(() => {
+                if (this.isCompleting) {
+                    this.isCompleting = false;
+                    if (completeBtn) {
+                        completeBtn.disabled = false;
+                        completeBtn.textContent = 'Complete Setup';
+                    }
+                }
+            }, 8000);
         }
-
-        // Show completion message
-        showToast('Welcome to DearSkin! 🎉', 'success', 2000);
-
-        // Request notification permission if enabled
-        if (this.userData.notificationsEnabled && 'Notification' in window) {
-            await Notification.requestPermission();
-        }
-
-        // Redirect to main app after a short delay
-        setTimeout(() => {
-            window.location.href = 'index.html';
-        }, 2000);
     },
 
     /**
@@ -306,3 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     initWhenReady();
 });
+
+// Explicitly export to window for HTML event handlers
+window.onboarding = onboarding;
+

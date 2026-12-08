@@ -22,12 +22,14 @@ class AppAuthManager {
 
         // Set up auth state observer
         window.firebaseAuth.onAuthStateChanged((user) => {
+            // Don't interfere during active signup flow
+            if (window.AuthManager && window.AuthManager.isSigningUp) return;
+
             this.currentUser = user;
             this.updateAuthUI(user);
 
             if (user && !this.authInitialized) {
-                // User signed in - trigger data sync
-                this.syncDataOnAuth();
+                localStorage.setItem('lastUserId', user.uid);
                 this.authInitialized = true;
             } else if (!user) {
                 this.authInitialized = false;
@@ -74,34 +76,14 @@ class AppAuthManager {
             if (signInButton) signInButton.style.display = 'none';
             if (userProfile) userProfile.style.display = 'flex';
 
-            // Update user name
+            // UI update (main app refresh is handled by main-app.js onAuthStateChanged)
             const displayName = user.displayName || user.email.split('@')[0];
             if (userName) userName.textContent = displayName;
             if (userNameElement) userNameElement.textContent = displayName;
-
-            // Update user avatar
-            if (userAvatar) {
-                if (user.photoURL) {
-                    userAvatar.src = user.photoURL;
-                } else {
-                    // Generate a colored circle with initial
-                    const initial = displayName.charAt(0).toUpperCase();
-                    userAvatar.src = this.generateAvatar(initial);
-                }
-            }
-
-            // Show sync indicator
-            if (syncIndicator) {
-                syncIndicator.style.display = 'flex';
-                syncIndicator.innerHTML = `
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="23 4 23 10 17 10"></polyline>
-                        <polyline points="1 20 1 14 7 14"></polyline>
-                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                    </svg>
-                    <span>Synced</span>
-                `;
-            }
+            
+            // Update sidebar if it exists
+            const sidebarName = document.getElementById('sidebarName');
+            if (sidebarName) sidebarName.textContent = displayName;
 
             console.log(`✅ User signed in: ${user.email}`);
         } else {
@@ -109,6 +91,10 @@ class AppAuthManager {
             if (signInButton) signInButton.style.display = 'flex';
             if (userProfile) userProfile.style.display = 'none';
             if (userName) userName.textContent = 'Friend';
+            
+            // Clear sidebar
+            const sidebarName = document.getElementById('sidebarName');
+            if (sidebarName) sidebarName.textContent = 'Friend';
 
             // Hide sync indicator
             if (syncIndicator) {
@@ -130,10 +116,15 @@ class AppAuthManager {
         canvas.height = 40;
         const ctx = canvas.getContext('2d');
 
+        // Get colors from CSS variables
+        const style = getComputedStyle(document.documentElement);
+        const colorPrimary = style.getPropertyValue('--color-primary').trim() || '#3E2522';
+        const colorSecondary = style.getPropertyValue('--color-secondary').trim() || '#8C6E63';
+
         // Draw gradient circle
         const gradient = ctx.createLinearGradient(0, 0, 40, 40);
-        gradient.addColorStop(0, 'hsl(340, 75%, 65%)');
-        gradient.addColorStop(1, 'hsl(200, 70%, 60%)');
+        gradient.addColorStop(0, colorPrimary);
+        gradient.addColorStop(1, colorSecondary);
 
         ctx.fillStyle = gradient;
         ctx.beginPath();

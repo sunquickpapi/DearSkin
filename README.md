@@ -1,63 +1,71 @@
-# DearSkin 🌸
+# DearSkin
 
-A skincare companion web app that makes routines easier to stick to. Track the products you own, run your morning and evening routine step by step, and see how your skin changes over time with progress photos.
+**Your skin, measured. Your routine, adapted. Your shelf, protected.**
 
-It installs on your phone like a native app (PWA) and syncs across devices with a Firebase account.
+DearSkin is an iOS skincare companion built as a Final Year Project (CSP650, UiTM). It has three features:
 
-<img width="414" height="777" alt="image" src="https://github.com/user-attachments/assets/4e5d2258-da44-4322-b041-f6e62d9edc42" /> <img width="381" height="781" alt="image" src="https://github.com/user-attachments/assets/bd1c6212-293f-4260-b0c3-6aa173e8d50d" />
+- **Measure:** measures facial skin from a selfie. It reads skin tone (ITA in CIE-Lab\*), redness, acne and lesions, and pores in face-scaled regions placed by Face-API.js landmarks. A capture check flags poor lighting, and a change is reported only when it exceeds normal photo-to-photo variation.
+- **Adapt:** adjusts the morning and evening routine to live UV, temperature, humidity and air quality from Open-Meteo. Each adjustment comes from one rule tied to a published source.
+- **Protect:** the Digital Shelf checks active-ingredient conflicts across brands, tracks expiry from the Period After Opening (PAO), and warns about ingredients banned under the ASEAN Cosmetic Directive.
 
-
-## Features
-
-- **Onboarding quiz.** Asks about skin type, concerns, lifestyle and goals to set up your profile.
-- **Routine builder and timer.** Separate morning and evening routines, with a guided step-by-step mode and wait times between steps.
-- **Digital shelf.** Keep track of the products you own and which routine each one belongs to.
-- **Ingredient checker.** A built-in ingredient database flags actives that shouldn't be used together, such as retinol with vitamin C or AHAs.
-- **Skin diary.** Upload progress photos. Face detection (face-api.js) finds your face and marks facial landmarks on each photo.
-- **Accounts and sync.** Email/password or Google sign-in with Firebase, with your data saved to Firestore.
-- **Works offline and installs as an app.** Service worker, web manifest and home-screen shortcuts for "Start Routine" and "Log Skin".
-- **Accessibility settings.** Theme, font size, reduced motion and keyboard navigation.
+> DearSkin is a self-monitoring tool, not a medical diagnosis.
 
 ## Tech stack
 
-| Layer | Tools |
-|---|---|
-| Frontend | HTML, CSS, vanilla JavaScript (one manager class per feature) |
-| Backend | Firebase Authentication, Cloud Firestore, Firebase Storage |
-| Offline | Service worker, IndexedDB, PWA manifest |
-| Computer vision | face-api.js (Tiny Face Detector) |
+- Vanilla JavaScript, HTML and CSS, wrapped for iOS with **Capacitor**
+- **Face-API.js** (tiny face detector + 68-point landmarks) for on-device face regions
+- **Open-Meteo** weather and air-quality APIs
+- **Firebase** Authentication, Firestore and Storage (sync), with offline-first local storage
+- Native Swift plugin for scanning ingredient lists from packs (`ios/App/App/IngredientScanPlugin.swift`)
 
 ## Project structure
 
 ```
-├── index.html            # main app: home, routine, products, progress, profile tabs
-├── onboarding.html       # first-run skin profile quiz
-├── auth.html             # sign in / sign up
-├── app.js                # app shell and tab navigation
-├── js/
-│   ├── routine-manager.js
-│   ├── product-manager.js
-│   ├── progress-manager.js
-│   ├── accessibility-manager.js
-│   ├── firebase-*.js     # auth, Firestore and Storage helpers
-│   └── storage-manager.js
-├── data/ingredient-database.json
-├── manifest.json
-└── service-worker.js
+index.html, auth.html, onboarding.html   app pages
+main-app.js                              app shell, tabs, dashboard
+js/                                      feature modules (progress, routine, products, weather, shelf ...)
+*.css                                    styles (see DESIGN_STYLE_GUIDE.md); popup-unify.css loads last
+assets/                                  icons, images, face-api models
+data/                                    ingredient database, INCI names, product list
+test/                                    automated tests (node)
+tools/                                   data-building scripts
+ios/                                     Capacitor iOS project
 ```
 
-## Running it locally
+## Setup
 
-1. Clone the repo.
-2. Create a Firebase project, enable Authentication (Email/Password and Google), Firestore and Storage.
-3. Put your Firebase web config in `js/firebase-config.js`.
-4. Serve the folder with any static server, for example:
+1. Install dependencies:
    ```bash
-   npx serve .
+   npm install
    ```
-   A server is needed (not just opening the file) so the service worker and Firebase work.
+2. Add your keys (Firebase web config and the Groq key used by the AI assistant):
+   ```bash
+   cp js/firebase-config.example.js js/firebase-config.js   # then fill in your Firebase config
+   cp js/app-secrets.example.js js/app-secrets.js           # then fill in your Groq API key
+   ```
+   Both files are git-ignored, so keys stay off GitHub.
+3. Build the web files and sync them to iOS:
+   ```bash
+   npm run build
+   npx cap sync ios
+   ```
+4. Open the project in Xcode and run it on an iPhone:
+   ```bash
+   npx cap open ios
+   ```
 
-## Author
+## Tests
 
-**Muhammad Naufal Mohd Nizam**, Intelligent System Engineering student at UiTM
-[Portfolio](https://fvlnzm.my) · [LinkedIn](https://www.linkedin.com/in/muhammad-naufal-bin-mohd-nizam-0603b2279)
+```bash
+for t in test/*.test.js; do node "$t"; done
+```
+
+There are 14 suites: weather rules, routine weather, Digital Shelf, banned ingredients, pack scan, skin measurement gates, pores, composite score, evidence, summaries, predictions, save warnings and toast routing.
+
+## Design
+
+Colours, type, spacing and the shared pop-up pattern are documented in [`DESIGN_STYLE_GUIDE.md`](DESIGN_STYLE_GUIDE.md).
+
+---
+
+Final Year Project by **Muhammad Naufal bin Mohd Nizam**, Universiti Teknologi MARA. Supervisor: Ts. Salehuddin bin Shuib.

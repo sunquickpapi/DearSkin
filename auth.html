@@ -3,7 +3,12 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- iOS Application Environment -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DearSkin">
     <meta name="description" content="Sign in to DearSkin - Your caring skincare companion">
     <title>Sign In - DearSkin</title>
 
@@ -16,76 +21,105 @@
 
     <!-- Styles -->
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="popup-unify.css">
     <style>
+        :root {
+            /* Earthy Luxury Palette from main app */
+            --auth-bg-gradient: radial-gradient(circle at 0% 0%, hsl(30, 52%, 95%) 0%, hsl(16, 17%, 92%) 50%, hsl(7, 28%, 90%) 100%);
+            --auth-card-bg: rgba(255, 255, 255, 0.7);
+            --auth-primary: hsl(7, 28%, 19%); /* Dark Brown */
+            --auth-accent: hsl(30, 52%, 45%); /* Deep Gold/Taupe */
+            --auth-text: hsl(7, 25%, 12%);
+            --auth-text-secondary: hsl(16, 15%, 40%);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--auth-bg-gradient);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--auth-text);
+        }
+
         .auth-container {
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg,
-                    hsl(340, 75%, 65%) 0%,
-                    hsl(200, 70%, 60%) 100%);
-            padding: var(--space-lg);
+            padding: 24px;
         }
 
         .auth-card {
-            background: var(--color-surface);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-xl);
+            background: var(--auth-card-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-radius: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
             width: 100%;
-            max-width: 450px;
+            max-width: 440px;
             overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            animation: cardAppear 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes cardAppear {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         .auth-header {
-            padding: var(--space-2xl) var(--space-xl) var(--space-lg);
+            padding: 60px 40px 20px;
             text-align: center;
-            background: var(--gradient-primary);
-            color: white;
         }
 
         .auth-logo {
-            font-family: var(--font-display);
-            font-size: var(--font-size-3xl);
+            font-family: 'Outfit', sans-serif;
+            font-size: 42px;
             font-weight: 700;
-            margin-bottom: var(--space-xs);
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--auth-primary) 0%, var(--auth-accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .auth-subtitle {
-            font-size: var(--font-size-sm);
-            opacity: 0.9;
+            font-size: 15px;
+            color: var(--auth-text-secondary);
+            font-weight: 500;
         }
 
         .auth-body {
-            padding: var(--space-xl);
+            padding: 20px 40px 60px;
         }
 
         .auth-tabs {
             display: flex;
-            gap: var(--space-sm);
-            margin-bottom: var(--space-xl);
-            background: var(--color-background);
-            padding: var(--space-xs);
-            border-radius: var(--radius-lg);
+            gap: 8px;
+            margin-bottom: 32px;
+            background: rgba(0, 0, 0, 0.04);
+            padding: 5px;
+            border-radius: 16px;
         }
 
         .auth-tab {
             flex: 1;
-            padding: var(--space-sm) var(--space-md);
+            padding: 10px 12px;
             background: transparent;
             border: none;
-            border-radius: var(--radius-md);
-            font-size: var(--font-size-base);
+            border-radius: 12px;
+            font-size: 14px;
             font-weight: 600;
-            color: var(--color-text-secondary);
+            color: var(--auth-text-secondary);
             cursor: pointer;
-            transition: all var(--transition-base);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .auth-tab.active {
-            background: var(--color-surface);
-            color: var(--color-primary);
-            box-shadow: var(--shadow-sm);
+            background: white;
+            color: var(--auth-primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
         }
 
         .auth-form {
@@ -94,163 +128,185 @@
 
         .auth-form.active {
             display: block;
-            animation: fadeIn 0.3s ease;
+            animation: formSlide 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes formSlide {
+            from { opacity: 0; transform: translateX(10px); }
+            to { opacity: 1; transform: translateX(0); }
         }
 
         .form-group {
-            margin-bottom: var(--space-lg);
+            margin-bottom: 24px;
         }
 
         .form-label {
             display: block;
-            margin-bottom: var(--space-xs);
-            font-weight: 500;
-            color: var(--color-text-primary);
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--auth-text-secondary);
+            padding-left: 4px;
         }
 
         .form-input {
             width: 100%;
-            padding: var(--space-md);
-            border: 2px solid var(--color-border);
-            border-radius: var(--radius-md);
-            font-size: var(--font-size-base);
-            transition: all var(--transition-base);
-            background: var(--color-background);
+            padding: 16px 20px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 18px;
+            font-size: 16px;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.6);
+            transition: all 0.3s;
         }
 
         .form-input:focus {
             outline: none;
-            border-color: var(--color-primary);
-            box-shadow: 0 0 0 3px var(--color-primary-light);
+            background: white;
+            border-color: var(--auth-primary);
+            box-shadow: 0 0 0 4px hsla(7, 28%, 19%, 0.1);
         }
 
         .btn {
             width: 100%;
-            padding: var(--space-md);
+            padding: 18px;
             border: none;
-            border-radius: var(--radius-md);
-            font-size: var(--font-size-base);
-            font-weight: 600;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 700;
             cursor: pointer;
-            transition: all var(--transition-base);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .btn-primary {
-            background: var(--gradient-primary);
+            background: var(--auth-primary);
             color: white;
-            box-shadow: var(--shadow-glow);
+            box-shadow: 0 10px 20px -5px hsla(7, 28%, 19%, 0.3);
+            margin-top: 10px;
         }
 
         .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
+            transform: scale(1.02);
+            box-shadow: 0 15px 30px -5px hsla(7, 28%, 19%, 0.4);
+            opacity: 0.9;
         }
 
-        .btn-primary:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
+        .btn-primary:active {
+            transform: scale(0.98);
         }
 
         .btn-google {
             background: white;
-            color: var(--color-text-primary);
-            border: 2px solid var(--color-border);
+            color: var(--auth-text);
+            border: 1px solid rgba(0, 0, 0, 0.08);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: var(--space-sm);
-            margin-top: var(--space-md);
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
         }
 
         .btn-google:hover {
-            background: var(--color-background);
-            border-color: var(--color-primary);
+            background: #f8fafc;
+            border-color: rgba(0, 0, 0, 0.15);
+            transform: translateY(-1px);
         }
 
         .divider {
             display: flex;
             align-items: center;
             text-align: center;
-            margin: var(--space-lg) 0;
-            color: var(--color-text-secondary);
+            margin: 32px 0;
+            color: var(--auth-text-secondary);
         }
 
         .divider::before,
         .divider::after {
             content: '';
             flex: 1;
-            border-bottom: 1px solid var(--color-border);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
         }
 
         .divider span {
-            padding: 0 var(--space-sm);
-            font-size: var(--font-size-sm);
+            padding: 0 16px;
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
         .forgot-password {
             text-align: right;
-            margin-top: var(--space-sm);
+            margin-top: -12px;
+            margin-bottom: 24px;
         }
 
         .forgot-password a {
-            color: var(--color-primary);
-            font-size: var(--font-size-sm);
+            color: var(--auth-accent);
+            font-size: 13px;
+            font-weight: 600;
             text-decoration: none;
+            transition: opacity 0.2s;
         }
 
         .forgot-password a:hover {
-            text-decoration: underline;
+            opacity: 0.8;
         }
 
         .auth-footer {
             text-align: center;
-            margin-top: var(--space-lg);
-            padding-top: var(--space-lg);
-            border-top: 1px solid var(--color-border);
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
         }
 
-        .auth-footer a {
-            color: var(--color-primary);
+        .auth-footer p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--auth-text-secondary);
+        }
+
+        .auth-footer a, .forgot-password a {
+            color: var(--auth-primary);
             text-decoration: none;
-            font-weight: 500;
+            font-weight: 700;
         }
 
         .error-message {
-            background: var(--color-danger-light);
-            color: var(--color-danger);
-            padding: var(--space-sm) var(--space-md);
-            border-radius: var(--radius-md);
-            margin-bottom: var(--space-md);
-            font-size: var(--font-size-sm);
+            background: #fff1f2;
+            color: #be123c;
+            padding: 14px 20px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            font-weight: 500;
             display: none;
+            border: 1px solid rgba(190, 18, 60, 0.1);
         }
 
         .error-message.show {
             display: block;
-            animation: fadeIn 0.3s ease;
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
         }
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
         }
 
         @media (max-width: 480px) {
-            .auth-card {
-                max-width: 100%;
+            .auth-container { 
+                padding-top: calc(16px + env(safe-area-inset-top, 24px)) !important;
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+                padding-bottom: 24px !important;
             }
-
-            .auth-body {
-                padding: var(--space-lg);
-            }
+            .auth-card { border-radius: 32px; max-width: 100%; }
+            .auth-header { padding: 40px 30px 10px; }
+            .auth-body { padding: 20px 30px 40px; }
+            .auth-logo { font-size: 32px; }
         }
     </style>
 </head>
@@ -358,9 +414,9 @@
                 </form>
 
                 <!-- Footer -->
-                <div class="auth-footer">
-                    <p style="color: var(--color-text-secondary); font-size: var(--font-size-sm);">
-                        Already have an account? <a href="#" class="switch-tab" data-tab="signin">Sign in</a>
+                <div class="auth-footer" id="authFooter">
+                    <p>
+                        Don't have an account? <a href="#" class="switch-tab" data-tab="signup">Sign up</a>
                     </p>
                 </div>
             </div>
@@ -378,6 +434,12 @@
     <!-- Firebase Config -->
     <script src="js/firebase-config.js"></script>
     <script src="js/firebase-auth.js"></script>
+    <script src="js/biometric-auth.js?v=1.0"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="js/totp-auth.js?v=1.0"></script>
+
+    <!-- Storage Manager -->
+    <script src="js/storage-manager.js"></script>
 
     <!-- Utilities -->
     <script src="js/utils.js"></script>

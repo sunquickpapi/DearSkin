@@ -1,256 +1,349 @@
 {
-    "ingredients": [
-        {
-            "id": "retinol",
-            "name": "Retinol",
-            "category": "active",
-            "benefits": [
-                "Anti-aging",
-                "Acne treatment",
-                "Texture improvement"
-            ],
-            "concerns": [
-                "Can cause irritation",
-                "Photosensitivity"
-            ],
-            "conflicts": [
-                "vitamin-c",
-                "aha",
-                "bha",
-                "benzoyl-peroxide"
-            ],
-            "usage": "PM only",
-            "frequency": "Start 2-3x per week, build up to daily",
-            "phRange": null
-        },
-        {
-            "id": "vitamin-c",
-            "name": "Vitamin C (L-Ascorbic Acid)",
-            "category": "active",
-            "benefits": [
-                "Brightening",
-                "Antioxidant",
-                "Collagen production"
-            ],
-            "concerns": [
-                "Can oxidize",
-                "May irritate sensitive skin"
-            ],
-            "conflicts": [
-                "retinol",
-                "niacinamide",
-                "aha",
-                "bha"
-            ],
-            "usage": "AM preferred",
-            "frequency": "Daily",
-            "phRange": "2.0-3.5"
-        },
-        {
-            "id": "niacinamide",
-            "name": "Niacinamide",
-            "category": "active",
-            "benefits": [
-                "Pore minimizing",
-                "Oil control",
-                "Brightening"
-            ],
-            "concerns": [
-                "May cause flushing in high concentrations"
-            ],
-            "conflicts": [
-                "vitamin-c"
-            ],
-            "usage": "AM or PM",
-            "frequency": "Daily",
-            "phRange": "5.0-7.0"
-        },
-        {
-            "id": "aha",
-            "name": "AHA (Glycolic/Lactic Acid)",
-            "category": "exfoliant",
-            "benefits": [
-                "Exfoliation",
-                "Brightening",
-                "Texture improvement"
-            ],
-            "concerns": [
-                "Photosensitivity",
-                "Can cause irritation"
-            ],
-            "conflicts": [
-                "retinol",
-                "vitamin-c",
-                "bha"
-            ],
-            "usage": "PM only",
-            "frequency": "2-3x per week",
-            "phRange": "3.0-4.0"
-        },
-        {
-            "id": "bha",
-            "name": "BHA (Salicylic Acid)",
-            "category": "exfoliant",
-            "benefits": [
-                "Acne treatment",
-                "Pore clearing",
-                "Oil control"
-            ],
-            "concerns": [
-                "Can cause dryness",
-                "Photosensitivity"
-            ],
-            "conflicts": [
-                "retinol",
-                "vitamin-c",
-                "aha"
-            ],
-            "usage": "PM preferred",
-            "frequency": "2-3x per week",
-            "phRange": "3.0-4.0"
-        },
-        {
-            "id": "hyaluronic-acid",
-            "name": "Hyaluronic Acid",
-            "category": "hydrator",
-            "benefits": [
-                "Hydration",
-                "Plumping",
-                "Moisture retention"
-            ],
-            "concerns": [
-                "None significant"
-            ],
-            "conflicts": [],
-            "usage": "AM and PM",
-            "frequency": "Daily",
-            "phRange": "5.0-7.0"
-        },
-        {
-            "id": "ceramides",
-            "name": "Ceramides",
-            "category": "moisturizer",
-            "benefits": [
-                "Barrier repair",
-                "Moisture retention",
-                "Soothing"
-            ],
-            "concerns": [
-                "None significant"
-            ],
-            "conflicts": [],
-            "usage": "AM and PM",
-            "frequency": "Daily",
-            "phRange": null
-        },
-        {
-            "id": "peptides",
-            "name": "Peptides",
-            "category": "active",
-            "benefits": [
-                "Anti-aging",
-                "Collagen support",
-                "Firming"
-            ],
-            "concerns": [
-                "None significant"
-            ],
-            "conflicts": [],
-            "usage": "AM and PM",
-            "frequency": "Daily",
-            "phRange": "4.0-7.0"
-        },
-        {
-            "id": "benzoyl-peroxide",
-            "name": "Benzoyl Peroxide",
-            "category": "active",
-            "benefits": [
-                "Acne treatment",
-                "Antibacterial"
-            ],
-            "concerns": [
-                "Can bleach fabrics",
-                "May cause dryness"
-            ],
-            "conflicts": [
-                "retinol",
-                "vitamin-c"
-            ],
-            "usage": "AM or PM",
-            "frequency": "Daily or as needed",
-            "phRange": null
-        },
-        {
-            "id": "spf",
-            "name": "SPF (Sunscreen)",
-            "category": "protection",
-            "benefits": [
-                "UV protection",
-                "Prevents aging",
-                "Prevents hyperpigmentation"
-            ],
-            "concerns": [
-                "Must reapply every 2 hours"
-            ],
-            "conflicts": [],
-            "usage": "AM only (last step)",
-            "frequency": "Daily",
-            "phRange": null
-        }
-    ],
-    "conflictRules": [
-        {
-            "ingredient1": "retinol",
-            "ingredient2": "vitamin-c",
-            "severity": "high",
-            "reason": "Can cause irritation and reduce effectiveness. Use at different times of day.",
-            "recommendation": "Use Vitamin C in AM, Retinol in PM"
-        },
-        {
-            "ingredient1": "retinol",
-            "ingredient2": "aha",
-            "severity": "high",
-            "reason": "Both are strong actives that can cause severe irritation when combined.",
-            "recommendation": "Alternate nights or use on different days"
-        },
-        {
-            "ingredient1": "retinol",
-            "ingredient2": "bha",
-            "severity": "high",
-            "reason": "Both are strong actives that can cause severe irritation when combined.",
-            "recommendation": "Alternate nights or use on different days"
-        },
-        {
-            "ingredient1": "vitamin-c",
-            "ingredient2": "niacinamide",
-            "severity": "medium",
-            "reason": "May reduce effectiveness (though recent research suggests they can be used together).",
-            "recommendation": "Use at different times of day if experiencing irritation"
-        },
-        {
-            "ingredient1": "aha",
-            "ingredient2": "bha",
-            "severity": "medium",
-            "reason": "Using both exfoliants together can cause over-exfoliation.",
-            "recommendation": "Alternate days or use one in AM, one in PM"
-        },
-        {
-            "ingredient1": "retinol",
-            "ingredient2": "benzoyl-peroxide",
-            "severity": "high",
-            "reason": "Benzoyl peroxide can oxidize retinol, making it ineffective.",
-            "recommendation": "Use at different times of day"
-        }
-    ],
-    "layeringOrder": [
-        "cleanser",
-        "toner",
-        "essence",
-        "serum-water-based",
-        "serum-oil-based",
-        "eye-cream",
-        "moisturizer",
-        "oil",
-        "spf"
-    ]
+  "ingredients": [
+    {
+      "id": "retinol",
+      "name": "Retinoids (Retinol, Adapalene)",
+      "keywords": [
+        "retinol",
+        "retinyl palmitate",
+        "retinyl retinoate",
+        "retinal",
+        "retinaldehyde",
+        "adapalene",
+        "tretinoin",
+        "hydroxypinacolone retinoate",
+        "retinoid"
+      ],
+      "category": "active",
+      "benefits": [
+        "Anti-aging",
+        "Acne treatment",
+        "Texture improvement"
+      ],
+      "leadTimeToResult": 84,
+      "concerns": [
+        "Can cause irritation",
+        "Photosensitivity"
+      ],
+      "conflicts": [
+        "benzoyl-peroxide",
+        "aha",
+        "bha"
+      ],
+      "usage": "PM only",
+      "frequency": "Start 2-3x per week, build up to daily",
+      "phRange": null
+    },
+    {
+      "id": "vitamin-c",
+      "name": "Vitamin C (L-Ascorbic Acid)",
+      "keywords": [
+        "vitamin c",
+        "ascorbic acid",
+        "ascorbyl glucoside",
+        "ascorbyl palmitate",
+        "sodium ascorbyl phosphate",
+        "magnesium ascorbyl phosphate",
+        "ascorbyl tetraisopalmitate",
+        "ethyl ascorbic acid",
+        "3-o-ethyl ascorbic acid"
+      ],
+      "category": "active",
+      "benefits": [
+        "Brightening",
+        "Antioxidant",
+        "Collagen production"
+      ],
+      "leadTimeToResult": 56,
+      "concerns": [
+        "Can oxidize",
+        "May irritate sensitive skin"
+      ],
+      "conflicts": [],
+      "usage": "AM preferred",
+      "frequency": "Daily",
+      "phRange": "2.0-3.5"
+    },
+    {
+      "id": "niacinamide",
+      "name": "Niacinamide",
+      "keywords": [
+        "niacinamide",
+        "nicotinamide",
+        "vitamin b3"
+      ],
+      "category": "active",
+      "benefits": [
+        "Pore minimizing",
+        "Oil control",
+        "Brightening"
+      ],
+      "leadTimeToResult": 28,
+      "concerns": [
+        "May cause flushing in high concentrations"
+      ],
+      "conflicts": [],
+      "usage": "AM or PM",
+      "frequency": "Daily",
+      "phRange": "5.0-7.0"
+    },
+    {
+      "id": "aha",
+      "name": "AHA (Glycolic/Lactic Acid)",
+      "keywords": [
+        "glycolic acid",
+        "lactic acid",
+        "mandelic acid",
+        "ammonium lactate",
+        "aha",
+        "alpha hydroxy acid"
+      ],
+      "category": "exfoliant",
+      "benefits": [
+        "Exfoliation",
+        "Brightening",
+        "Texture improvement"
+      ],
+      "leadTimeToResult": 28,
+      "concerns": [
+        "Photosensitivity",
+        "Can cause irritation"
+      ],
+      "conflicts": [
+        "retinol",
+        "bha",
+        "benzoyl-peroxide"
+      ],
+      "usage": "PM only",
+      "frequency": "2-3x per week",
+      "phRange": "3.0-4.0",
+      "positionLimit": 0.34,
+      "positionNote": "Counts only in the product name or the first third of the ingredient list: lower down, these acids are usually pH adjusters. Citric acid removed (almost always a pH adjuster)."
+    },
+    {
+      "id": "bha",
+      "name": "BHA (Salicylic Acid)",
+      "keywords": [
+        "salicylic acid",
+        "betaine salicylate",
+        "bha",
+        "beta hydroxy acid"
+      ],
+      "category": "exfoliant",
+      "benefits": [
+        "Acne treatment",
+        "Pore clearing",
+        "Oil control"
+      ],
+      "leadTimeToResult": 14,
+      "concerns": [
+        "Can cause dryness",
+        "Photosensitivity"
+      ],
+      "conflicts": [
+        "retinol",
+        "aha",
+        "benzoyl-peroxide"
+      ],
+      "usage": "PM preferred",
+      "frequency": "2-3x per week",
+      "phRange": "3.0-4.0"
+    },
+    {
+      "id": "hyaluronic-acid",
+      "name": "Hyaluronic Acid",
+      "keywords": [
+        "hyaluronic",
+        "hyaluronate"
+      ],
+      "category": "hydrator",
+      "benefits": [
+        "Hydration",
+        "Plumping",
+        "Moisture retention"
+      ],
+      "concerns": [
+        "None significant"
+      ],
+      "conflicts": [],
+      "usage": "AM and PM",
+      "frequency": "Daily",
+      "phRange": "5.0-7.0"
+    },
+    {
+      "id": "ceramides",
+      "name": "Ceramides",
+      "keywords": [
+        "ceramide"
+      ],
+      "category": "moisturizer",
+      "benefits": [
+        "Barrier repair",
+        "Moisture retention",
+        "Soothing"
+      ],
+      "concerns": [
+        "None significant"
+      ],
+      "conflicts": [],
+      "usage": "AM and PM",
+      "frequency": "Daily",
+      "phRange": null
+    },
+    {
+      "id": "peptides",
+      "name": "Peptides",
+      "keywords": [
+        "peptide",
+        "matrixyl",
+        "copper tripeptide"
+      ],
+      "category": "active",
+      "benefits": [
+        "Anti-aging",
+        "Collagen support",
+        "Firming"
+      ],
+      "concerns": [
+        "None significant"
+      ],
+      "conflicts": [],
+      "usage": "AM and PM",
+      "frequency": "Daily",
+      "phRange": "4.0-7.0"
+    },
+    {
+      "id": "benzoyl-peroxide",
+      "name": "Benzoyl Peroxide",
+      "keywords": [
+        "benzoyl peroxide"
+      ],
+      "category": "active",
+      "benefits": [
+        "Acne treatment",
+        "Antibacterial"
+      ],
+      "leadTimeToResult": 14,
+      "concerns": [
+        "Can bleach fabrics",
+        "May cause dryness"
+      ],
+      "conflicts": [
+        "retinol",
+        "aha",
+        "bha"
+      ],
+      "usage": "AM or PM",
+      "frequency": "Daily or as needed",
+      "phRange": null
+    },
+    {
+      "id": "spf",
+      "name": "SPF (Sunscreen)",
+      "keywords": [
+        "avobenzone",
+        "zinc oxide",
+        "titanium dioxide",
+        "octocrylene"
+      ],
+      "category": "protection",
+      "benefits": [
+        "UV protection",
+        "Prevents aging",
+        "Prevents hyperpigmentation"
+      ],
+      "concerns": [
+        "Must reapply every 2 hours"
+      ],
+      "conflicts": [],
+      "usage": "AM only (last step)",
+      "frequency": "Daily",
+      "phRange": null
+    }
+  ],
+  "conflictRules": [
+    {
+      "ingredient1": "retinol",
+      "ingredient2": "benzoyl-peroxide",
+      "severity": "high",
+      "reason": "Benzoyl peroxide can break down some retinoids (shown for tretinoin), and both can dry and irritate the skin.",
+      "recommendation": "Use them at different times, e.g. benzoyl peroxide in the morning and the retinoid at night.",
+      "sources": [
+        "MARTIN1998",
+        "AAD_EXFOLIATE"
+      ]
+    },
+    {
+      "ingredient1": "retinol",
+      "ingredient2": "bha",
+      "severity": "high",
+      "reason": "Salicylic acid with a retinoid increases dryness and irritation; retinoid labels advise particular caution.",
+      "recommendation": "Use them on different nights, or one in the morning and one at night.",
+      "sources": [
+        "RETINA_LABEL",
+        "AAD_EXFOLIATE"
+      ]
+    },
+    {
+      "ingredient1": "retinol",
+      "ingredient2": "aha",
+      "severity": "medium",
+      "reason": "Exfoliating acids while using a retinoid can worsen dryness and irritation.",
+      "recommendation": "Alternate nights instead of layering them.",
+      "sources": [
+        "AAD_EXFOLIATE",
+        "FDA_AHA"
+      ]
+    },
+    {
+      "ingredient1": "aha",
+      "ingredient2": "bha",
+      "severity": "medium",
+      "reason": "Two exfoliating acids together risk over-exfoliation: red, irritated skin.",
+      "recommendation": "Use one at a time, on different days or different routines.",
+      "sources": [
+        "AAD_EXFOLIATE",
+        "FDA_AHA"
+      ]
+    },
+    {
+      "ingredient1": "benzoyl-peroxide",
+      "ingredient2": "aha",
+      "severity": "medium",
+      "reason": "Exfoliating while using benzoyl peroxide can worsen dryness or cause breakouts.",
+      "recommendation": "Keep them in different routines or on different days.",
+      "sources": [
+        "AAD_EXFOLIATE"
+      ]
+    },
+    {
+      "ingredient1": "benzoyl-peroxide",
+      "ingredient2": "bha",
+      "severity": "medium",
+      "reason": "Exfoliating while using benzoyl peroxide can worsen dryness or cause breakouts.",
+      "recommendation": "Keep them in different routines or on different days.",
+      "sources": [
+        "AAD_EXFOLIATE"
+      ]
+    }
+  ],
+  "layeringOrder": [
+    "cleanser",
+    "toner",
+    "essence",
+    "serum-water-based",
+    "serum-oil-based",
+    "eye-cream",
+    "moisturizer",
+    "oil",
+    "spf"
+  ],
+  "ruleSources": {
+    "MARTIN1998": "Martin, B., Meunier, C., Montels, D., & Watts, O. (1998). Chemical stability of adapalene and tretinoin when combined with benzoyl peroxide in presence and in absence of visible light and ultraviolet radiation. British Journal of Dermatology, 139(Suppl. 52), 8–11.",
+    "AAD_EXFOLIATE": "American Academy of Dermatology. (n.d.). How to safely exfoliate at home. https://www.aad.org/media/news-releases/evaluate-before-you-exfoliate",
+    "RETINA_LABEL": "Retin-A (tretinoin) prescribing information, Precautions – Drug Interactions. https://www.drugs.com/pro/retin-a.html",
+    "FDA_AHA": "U.S. Food and Drug Administration. (n.d.). Alpha hydroxy acids. https://www.fda.gov/cosmetics/cosmetic-ingredients/alpha-hydroxy-acids"
+  },
+  "rulesVersion": 2,
+  "rulesNote": "v2 (10 Oct 2026, Part 58): every rule has a source in ruleSources. Removed for lack of supporting evidence: retinol + vitamin C, vitamin C + niacinamide. Added: benzoyl peroxide + AHA, benzoyl peroxide + BHA (AAD)."
 }

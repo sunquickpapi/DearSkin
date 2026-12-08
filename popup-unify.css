@@ -1,0 +1,239 @@
+/* ============================================================
+   popup-unify.css: one look for every pop-up
+   Matches the Score Breakdown card (.score-info-modal in main-dashboard.css):
+   white card, --radius-xl, --space-xl padding, Outfit bold title, plain close,
+   rows in --color-surface-elevated with a hairline border, brown gradient action.
+   Loaded LAST so it wins over the older per-screen rules (many use !important).
+   ============================================================ */
+
+/* ---------- 1. Confirm and choice dialogs (js/utils.js showConfirm / showChoice) ---------- */
+.modal-overlay.confirm-overlay {
+    z-index: 200000 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: hsla(220, 20%, 15%, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.confirm-card {
+    width: calc(100% - 2 * var(--space-lg));
+    max-width: 380px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-xl);
+    box-shadow: var(--shadow-xl);
+    text-align: left;
+    transition: transform var(--transition-base), opacity var(--transition-base);
+}
+
+.confirm-title {
+    margin: 0 0 var(--space-sm);
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.25;
+    color: var(--color-text);
+}
+
+.confirm-message {
+    margin: 0 0 var(--space-lg);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-normal);
+    color: var(--color-text-secondary);
+}
+
+.confirm-message ul { margin: var(--space-sm) 0 0 var(--space-lg); }
+.confirm-message b, .confirm-message strong { color: var(--color-text); }
+
+.confirm-actions {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.confirm-actions.stack { flex-direction: column; }
+
+.confirm-actions .btn {
+    flex: 1;
+    min-height: 44px;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    font-weight: var(--font-weight-semibold);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.confirm-actions .btn-confirm-ok.danger {
+    background: var(--color-danger);
+    color: #fff;
+    box-shadow: none;
+}
+
+/* ---------- 2. Stats pop-ups (Tracked Products, Routine Activity, Active-Based Products) ---------- */
+
+/* Centred card for the two that are plain modals */
+:is(#productBreakdownModal, #sessionsBreakdownModal) {
+    z-index: 10000 !important;
+}
+
+:is(#productBreakdownModal, #sessionsBreakdownModal) .modal.stats-breakdown-modal {
+    width: calc(100% - 2 * var(--space-lg)) !important;
+    max-width: 420px !important;
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+    background: var(--color-surface) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-xl) !important;
+    padding: var(--space-xl) !important;
+    box-shadow: var(--shadow-xl) !important;
+}
+
+:is(#productBreakdownModal, #sessionsBreakdownModal) .modal-header,
+:is(#productBreakdownModal, #sessionsBreakdownModal) .modal-body {
+    padding: 0 !important;
+}
+
+/* Shared header, close button and rows (the Active-Based sheet keeps its slide-up behaviour) */
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) .modal-header {
+    border-bottom: none !important;
+    margin-bottom: var(--space-md) !important;
+}
+
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) .modal-title {
+    font-family: var(--font-display) !important;
+    font-size: var(--font-size-xl) !important;
+    font-weight: var(--font-weight-bold) !important;
+    letter-spacing: 0 !important;
+    color: var(--color-text) !important;
+}
+
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) .modal-header .btn-icon,
+#routineProductSelectionModal #closeRoutineProductSelection {
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: var(--space-xs) !important;
+    color: var(--color-text-secondary) !important;
+}
+
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) :is(.product-breakdown-list, .routine-breakdown-list) {
+    gap: var(--space-md) !important;
+    padding: 0 !important;
+}
+
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) :is(.product-breakdown-item, .routine-breakdown-item) {
+    padding: var(--space-md) !important;
+    gap: var(--space-md) !important;
+    background: var(--color-surface-elevated) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02) !important;
+    transform: none !important;
+}
+
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) :is(.product-breakdown-item, .routine-breakdown-item):hover {
+    border-color: var(--color-primary) !important;
+    box-shadow: var(--shadow-md) !important;
+    transform: none !important;
+}
+
+/* Row icon: 32px circle, like .breakdown-icon */
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) .routine-breakdown-icon {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: var(--color-primary) !important;
+    color: #fff !important;
+    font-size: 14px !important;
+}
+
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) .routine-breakdown-icon svg {
+    width: 16px !important;
+    height: 16px !important;
+}
+
+#routineBreakdownModal #eveningActiveCard .routine-breakdown-icon,
+#sessionsBreakdownModal .routine-breakdown-item:nth-of-type(2) .routine-breakdown-icon {
+    background: var(--color-secondary) !important;
+}
+
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) .routine-breakdown-text h4,
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) .product-breakdown-name {
+    margin: 0 !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: var(--color-text) !important;
+}
+
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) .routine-breakdown-text p,
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) .product-breakdown-meta {
+    margin: 0 !important;
+    font-size: 12px !important;
+    color: var(--color-text-secondary) !important;
+}
+
+/* Count on the right, like .breakdown-points */
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) .routine-breakdown-count {
+    margin-left: auto !important;
+    padding: 0 !important;
+    background: none !important;
+    font-family: var(--font-sans) !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: var(--color-primary) !important;
+}
+
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) .product-mini-photo {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: var(--radius-md) !important;
+    border: 1px solid var(--color-border) !important;
+}
+
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) .product-breakdown-category {
+    color: var(--color-text-secondary) !important;
+    font-weight: 600 !important;
+}
+
+:is(#productBreakdownModal, #sessionsBreakdownModal, #routineBreakdownModal) .unique-products-summary {
+    margin-top: var(--space-md) !important;
+    border-radius: var(--radius-lg) !important;
+    font-size: 12px !important;
+    color: var(--color-text-secondary) !important;
+}
+
+/* ---------- 3. Routine product picker (bottom sheet, js/routine-manager.js) ---------- */
+#routineProductSelectionModal .modal-title {
+    font-family: var(--font-display) !important;
+    font-weight: var(--font-weight-bold) !important;
+    letter-spacing: 0 !important;
+    color: var(--color-text) !important;
+}
+
+#routineProductSelectionModal .product-selection-item {
+    background: var(--color-surface-elevated) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02) !important;
+}
+
+#routineProductSelectionModal .product-selection-action {
+    background: var(--color-primary) !important;
+    color: #fff !important;
+    opacity: 1 !important;
+}
+
+#routineProductSelectionModal .product-selection-category {
+    background: var(--color-bg) !important;
+    color: var(--color-text-secondary) !important;
+}

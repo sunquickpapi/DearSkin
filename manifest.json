@@ -4,8 +4,8 @@
   "description": "Your caring skincare companion that balances science with wellness",
   "start_url": "/index.html",
   "display": "standalone",
-  "background_color": "#F5F6FA",
-  "theme_color": "#E86B8F",
+  "background_color": "#FFF2DF",
+  "theme_color": "#3E2522",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -15,7 +15,7 @@
       "purpose": "any maskable"
     },
     {
-      "src": "assets/icons/icon-512.png",
+      "src": "assets/icons/icon-earthy-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
